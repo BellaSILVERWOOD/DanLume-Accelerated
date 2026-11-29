@@ -32,6 +32,7 @@ mod notices;
 mod notices_auto;
 mod notify;
 mod papers;
+mod paper_tools;
 mod paths;
 mod prompts;
 mod refs;
@@ -2169,6 +2170,34 @@ fn paper_citation(id: i64, state: State<'_, AppState>) -> serde_json::Value {
     match found {
         Some(paper) => json!({ "ok": true, "text": papers::citation(&paper) }),
         None => json!({ "ok": false, "text": "" }),
+    }
+}
+
+/// 论文查重（本地近似，不联网）：句子完全相同 + 连续 12 字重合。对齐鸿蒙端 PaperTools。
+#[tauri::command]
+fn paper_check(text: String) -> String {
+    crate::paper_tools::duplicate_report(&text)
+}
+
+/// 论文 AI 率（本地启发式，不联网）：句长方差 / 连接词 / 列表结构。对齐鸿蒙端 PaperTools。
+#[tauri::command]
+fn paper_ai_rate(text: String) -> String {
+    crate::paper_tools::ai_rate_report(&text)
+}
+
+/// 论文美化：调用一次模型重排格式（标题层级 / 参考文献 / 统一标点），不改内容。
+#[tauri::command]
+async fn paper_beautify(title: String, text: String) -> Result<serde_json::Value, String> {
+    let handle = tauri::async_runtime::spawn_blocking(move || {
+        crate::paper_tools::beautify(get_store(), &title, &text)
+    })
+    .await;
+    match handle {
+        Ok(value) => Ok(value),
+        Err(exc) => Ok(json!({
+            "ok": false, "text": "",
+            "error": format!("排版任务没跑起来：{exc}"),
+        })),
     }
 }
 
@@ -5895,6 +5924,9 @@ pub fn run() {
             paper_update,
             paper_citation,
             paper_summary,
+            paper_check,
+            paper_ai_rate,
+            paper_beautify,
             settings_all,
             ai_state,
             ai_profiles,

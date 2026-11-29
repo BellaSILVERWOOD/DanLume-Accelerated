@@ -1556,6 +1556,27 @@ export async function paperCitation(id: number): Promise<{ ok: boolean; text: st
   return invoke("paper_citation", { id });
 }
 
+/** 论文查重（本地近似，不联网；对齐鸿蒙端 PaperTools） */
+export async function paperCheck(text: string): Promise<string> {
+  if (!isTauri) return "浏览器预览里不能用";
+  return invoke<string>("paper_check", { text });
+}
+
+/** 论文 AI 率（本地启发式，不联网；对齐鸿蒙端 PaperTools） */
+export async function paperAiRate(text: string): Promise<string> {
+  if (!isTauri) return "浏览器预览里不能用";
+  return invoke<string>("paper_ai_rate", { text });
+}
+
+/** 论文美化（调一次模型重排格式：标题层级 / 参考文献 / 统一标点） */
+export async function paperBeautify(
+  title: string,
+  text: string,
+): Promise<{ ok: boolean; text: string; error: string; need_key?: boolean }> {
+  if (!isTauri) return { ok: false, text: "", error: "浏览器预览里不能调用 AI" };
+  return invoke("paper_beautify", { title, text });
+}
+
 /* ---------------------------------------------------------------- 设置 */
 
 export async function settingsAll(): Promise<{

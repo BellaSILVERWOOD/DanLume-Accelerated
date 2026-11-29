@@ -19,6 +19,9 @@ import {
   litFlowLoad,
   openPath,
   openUrl,
+  paperAiRate,
+  paperBeautify,
+  paperCheck,
   paperCitation,
   paperSummary,
   paperUpdate,
@@ -962,6 +965,78 @@ async function copyCitation() {
   }
 }
 
+/* ---- 论文工具：查重 / AI 率 / 美化（对齐鸿蒙端 PaperTools，G3/G4/G5）----
+ * 查重、AI 率是纯本地启发式（不联网）；美化走一次模型。统一吃选中那篇的标题 + 摘要 + 笔记。 */
+function paperToolText(paper: Paper): string {
+  return [paper.title, paper.abstract, paper.note]
+    .map((s) => (s || "").trim())
+    .filter((s) => s.length > 0)
+    .join("\n\n");
+}
+const toolBusy = ref(false);
+const toolResult = ref("");
+async function runPaperCheck() {
+  const paper = selected.value;
+  if (!paper || toolBusy.value) return;
+  const text = paperToolText(paper);
+  if (text.length < 40) {
+    message.value = "这篇的标题/摘要/笔记合起来不足 40 字，查重没意义";
+    return;
+  }
+  toolBusy.value = true;
+  toolResult.value = "";
+  try {
+    toolResult.value = await paperCheck(text);
+  } catch (err) {
+    message.value = `查重失败：${String(err)}`;
+  } finally {
+    toolBusy.value = false;
+  }
+}
+async function runPaperAiRate() {
+  const paper = selected.value;
+  if (!paper || toolBusy.value) return;
+  const text = paperToolText(paper);
+  if (text.length < 40) {
+    message.value = "内容太短，AI 率估算没意义";
+    return;
+  }
+  toolBusy.value = true;
+  toolResult.value = "";
+  try {
+    toolResult.value = await paperAiRate(text);
+  } catch (err) {
+    message.value = `估算失败：${String(err)}`;
+  } finally {
+    toolBusy.value = false;
+  }
+}
+async function runPaperBeautify() {
+  const paper = selected.value;
+  if (!paper || toolBusy.value) return;
+  const text = paperToolText(paper);
+  if (text.length < 40) {
+    message.value = "内容太短（至少 40 字）";
+    return;
+  }
+  toolBusy.value = true;
+  toolResult.value = "";
+  try {
+    const res = await paperBeautify(paper.title, text);
+    if (res.ok) {
+      toolResult.value = res.text;
+      message.value = "排版已生成";
+    } else {
+      toolResult.value = "";
+      message.value = res.need_key ? "先配好 AI 接口和 Key" : res.error || "排版失败";
+    }
+  } catch (err) {
+    message.value = `排版失败：${String(err)}`;
+  } finally {
+    toolBusy.value = false;
+  }
+}
+
 const stars = [1, 2, 3, 4, 5];
 
 watch(selectedId, () => {
@@ -1400,6 +1475,42 @@ onMounted(async () => {
                   没有现成的开放 PDF：多半要学校权限，点上面的链接会弹出内置浏览器让你登录。
                 </div>
               </div>
+            </div>
+            <!-- 论文工具：查重 / AI 率 / 美化（对齐鸿蒙端，G3/G4/G5） -->
+            <div class="field">
+              <div class="label">论文工具</div>
+              <div class="note-actions">
+                <SoftButton
+                  :height="26"
+                  :font-size="11.5"
+                  :disabled="toolBusy"
+                  title="本地近似：句子完全相同 + 连续 12 字重合（不联网）"
+                  @click="runPaperCheck"
+                >
+                  查重
+                </SoftButton>
+                <SoftButton
+                  :height="26"
+                  :font-size="11.5"
+                  :disabled="toolBusy"
+                  title="本地启发式：句长方差 / 连接词 / 列表结构（不联网）"
+                  @click="runPaperAiRate"
+                >
+                  AI 率
+                </SoftButton>
+                <SoftButton
+                  :height="26"
+                  :font-size="11.5"
+                  :disabled="toolBusy || !aiReady"
+                  title="调一次模型重排格式：标题层级 / 参考文献 / 统一标点（不改内容）"
+                  @click="runPaperBeautify"
+                >
+                  {{ toolBusy ? "处理中…" : "美化" }}
+                </SoftButton>
+                <span v-if="toolBusy" class="tiny">正在处理…</span>
+                <span v-else-if="!aiReady" class="hint">美化要配 API Key；查重 / AI 率不联网、可直接用</span>
+              </div>
+              <pre v-if="toolResult" class="tool-result">{{ toolResult }}</pre>
             </div>
           </div>
           <div class="detail-foot">
@@ -2375,5 +2486,20 @@ onMounted(async () => {
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 5px;
+}
+.tool-result {
+  margin: 8px 0 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow-y: auto;
 }
 </style>

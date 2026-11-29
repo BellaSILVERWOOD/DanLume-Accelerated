@@ -163,7 +163,7 @@ pub fn toast_enabled(store: &Store) -> bool {
         .unwrap_or(true)
 }
 
-fn looks_edu(link: &str, title: &str) -> bool {
+pub fn looks_edu(link: &str, title: &str) -> bool {
     let low = link.to_lowercase();
     low.contains(".edu") || low.contains("edu.cn") || low.contains("/jw") || low.contains("teaching")
         || title.contains("教务") || title.contains("通知") || title.contains("选课")
