@@ -6,6 +6,7 @@ import IconGlyph from "../components/IconGlyph.vue";
 import Pill from "../components/Pill.vue";
 import AnnouncementBell from "../components/AnnouncementBell.vue";
 import { state, toggleMode } from "../theme";
+import { isTouch } from "../lib/platform";
 import {
   windowClose,
   windowMinimize,
@@ -62,16 +63,19 @@ async function onMaximize() {
         <IconGlyph :name="state.dark ? 'SUN' : 'MOON'" :size="14" />
       </button>
       <Pill :text="mailStatus" :font-size="11.5" />
-      <span class="divider" />
-      <button class="win-btn" @click="windowMinimize" title="最小化">
-        <IconGlyph name="MINIMIZE" :size="11" />
-      </button>
-      <button class="win-btn" @click="onMaximize" :title="maximized ? '还原' : '最大化'">
-        <IconGlyph :name="maximized ? 'RESTORE' : 'MAXIMIZE'" :size="11" />
-      </button>
-      <button class="win-btn close" @click="windowClose" title="关闭">
-        <IconGlyph name="CLOSE" :size="11" />
-      </button>
+      <!-- 最小化/最大化/关闭是桌面窗口专属：触屏（iPad/手机）没有窗口 chrome，整段藏掉 -->
+      <template v-if="!isTouch">
+        <span class="divider" />
+        <button class="win-btn" @click="windowMinimize" title="最小化">
+          <IconGlyph name="MINIMIZE" :size="11" />
+        </button>
+        <button class="win-btn" @click="onMaximize" :title="maximized ? '还原' : '最大化'">
+          <IconGlyph :name="maximized ? 'RESTORE' : 'MAXIMIZE'" :size="11" />
+        </button>
+        <button class="win-btn close" @click="windowClose" title="关闭">
+          <IconGlyph name="CLOSE" :size="11" />
+        </button>
+      </template>
     </div>
   </div>
 </template>

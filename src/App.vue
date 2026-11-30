@@ -25,6 +25,7 @@ import FirstRunGate from "./components/FirstRunGate.vue";
 import DocsPage from "./pages/DocsPage.vue";
 import Placeholder from "./pages/Placeholder.vue";
 import { apply as applyTheme, loadFromSettings } from "./theme";
+import { isTouch, isIPad } from "./lib/platform";
 import { panelFullscreen, setPanelFullscreen } from "./layout/fullscreen";
 import { pendingMascot } from "./lib/mascotBus";
 import { pendingAiPrompt, pendingPage } from "./lib/appBus";
@@ -558,7 +559,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
 </script>
 
 <template>
-  <div class="shell" :class="{ 'panel-full': panelFull }">
+  <div class="shell" :class="{ 'panel-full': panelFull, 'is-touch': isTouch, 'is-ipad': isIPad }">
     <!-- 首次使用：先注册 / 登录服务器账号（注册完才放行） -->
     <FirstRunGate v-if="needAccount" @done="needAccount = false" />
     <TitleBar
@@ -819,6 +820,15 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
 .workspace {
   width: 100%;
   align-self: stretch;
+}
+
+/* 触屏设备（iPad/手机）：用安全区避让状态栏与 Home 指示条。
+   桌面端没有 notch，env() 取值 0，不产生任何影响。 */
+.shell.is-touch {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* 专注计时胶囊：固定在右上角（用户 2026-11-15：以前这里完全没样式，等于看不见） */

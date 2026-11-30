@@ -47,13 +47,26 @@ pub fn open_url(url: &str) -> Result<(), String> {
         }
         Ok(())
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|err| format!("打不开系统浏览器：{err}"))?;
+        Ok(())
+    }
+    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     {
         std::process::Command::new("xdg-open")
             .arg(trimmed)
             .spawn()
             .map_err(|err| format!("打不开系统浏览器：{err}"))?;
         Ok(())
+    }
+    #[cfg(target_os = "ios")]
+    {
+        // iOS 沙箱不能 spawn 进程；链接交给应用内置的 WKWebView/iframe 打开即可。
+        Err("iOS 上请在应用内置浏览器里打开这个链接".to_string())
     }
 }
 

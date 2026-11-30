@@ -3,10 +3,12 @@
 //! 用户要的是：导出 `.enw` / `.ris` 之后，**装了 EndNote 就直接拿它打开**；
 //! 没装就告诉他去 eHall 软件中心装，而不是让他双击之后一脸问号。
 //!
-//! 只看本机注册表和几个常见安装目录，不联网。
+//! Windows 看注册表 + 常见安装目录；macOS 看 `/Applications` / `~/Applications` 里的 `.app` 包。
+//! 只看本机，不联网。
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
+#[cfg(target_os = "windows")]
 const EXE_NAMES: [&str; 4] = ["EndNote.exe", "EndNote20.exe", "EndNote21.exe", "EndNote X9.exe"];
 
 /// 注册表里可能写着安装位置的地方（与旧版 `_registry_path()` 一致）
@@ -18,7 +20,8 @@ const REG_KEYS: [&str; 5] = [
     r"HKLM\SOFTWARE\WOW6432Node\ISI ResearchSoft\EndNote",
 ];
 
-/// 常见安装目录（多盘符都看，用户可能装在 D:）
+/// 常见安装目录（多盘符都看，用户可能装在 D:；只对 Windows 有意义）
+#[cfg(target_os = "windows")]
 fn candidate_dirs() -> Vec<PathBuf> {
     let mut roots: Vec<PathBuf> = Vec::new();
     for name in ["ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"] {
@@ -102,11 +105,45 @@ fn registry_path() -> Option<String> {
     None
 }
 
-/// 找 EndNote 主程序：注册表 → 常见目录（目录里再翻一层 exe）
+/// macOS：在 `/Applications`、`~/Applications` 里找 EndNote 的 `.app` 包
+#[cfg(target_os = "macos")]
+fn macos_app() -> Option<String> {
+    let mut roots: Vec<PathBuf> = vec![
+        PathBuf::from("/Applications"),
+        PathBuf::from("/Applications/EndNote 20"),
+        PathBuf::from("/Applications/EndNote 21"),
+    ];
+    if let Some(home) = std::env::var_os("HOME") {
+        roots.push(PathBuf::from(home).join("Applications"));
+    }
+    for root in roots {
+        let Ok(entries) = std::fs::read_dir(&root) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_lowercase();
+            if name.starts_with("endnote") && name.ends_with(".app") {
+                return Some(entry.path().display().to_string());
+            }
+        }
+    }
+    None
+}
+
+#[cfg(not(target_os = "macos"))]
+fn macos_app() -> Option<String> {
+    None
+}
+
+/// 找 EndNote 主程序：macOS 找 `.app` → 注册表（Windows）→ 常见目录（目录里再翻一层 exe）
 pub fn find() -> Option<String> {
+    if let Some(app) = macos_app() {
+        return Some(app);
+    }
     if let Some(found) = registry_path() {
         return Some(found);
     }
+    #[cfg(target_os = "windows")]
     for dir in candidate_dirs() {
         for exe in EXE_NAMES {
             let candidate = dir.join(exe);
@@ -155,16 +192,29 @@ pub fn detect() -> Value {
 
 /// 用 EndNote 打开刚导出的文献文件；没装就返回 false（前端好给提示）
 pub fn open_with(path: &str) -> Result<bool, String> {
-    let Some(exe) = find() else {
+    let Some(target) = find() else {
         return Ok(false);
     };
     if !Path::new(path).is_file() {
         return Err("这个文件不在了".to_string());
     }
-    std::process::Command::new(exe)
-        .arg(path)
-        .spawn()
-        .map_err(|err| format!("调不起 EndNote：{err}"))?;
+    // macOS 的 `.app` 包不能直接当可执行文件 spawn，用 `open -a` 交给 LaunchServices
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("-a")
+            .arg(&target)
+            .arg(path)
+            .spawn()
+            .map_err(|err| format!("调不起 EndNote：{err}"))?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        std::process::Command::new(&target)
+            .arg(path)
+            .spawn()
+            .map_err(|err| format!("调不起 EndNote：{err}"))?;
+    }
     Ok(true)
 }
 

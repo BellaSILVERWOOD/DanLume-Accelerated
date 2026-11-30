@@ -306,13 +306,25 @@ pub fn open_with_system(path: &str) -> Result<(), String> {
             .map_err(|err| format!("打不开：{err}"))?;
         Ok(())
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(path)
+            .spawn()
+            .map_err(|err| format!("打不开：{err}"))?;
+        Ok(())
+    }
+    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     {
         std::process::Command::new("xdg-open")
             .arg(path)
             .spawn()
             .map_err(|err| format!("打不开：{err}"))?;
         Ok(())
+    }
+    #[cfg(target_os = "ios")]
+    {
+        Err("iOS 上无法用外部程序打开文件".to_string())
     }
 }
 
@@ -329,9 +341,22 @@ pub fn reveal_in_explorer(path: &str) -> Result<(), String> {
             .map_err(|err| format!("打不开资源管理器：{err}"))?;
         Ok(())
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("-R")
+            .arg(path)
+            .spawn()
+            .map_err(|err| format!("打不开访达：{err}"))?;
+        Ok(())
+    }
+    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     {
         open_with_system(path)
+    }
+    #[cfg(target_os = "ios")]
+    {
+        Err("iOS 上无法在文件管理器里显示".to_string())
     }
 }
 

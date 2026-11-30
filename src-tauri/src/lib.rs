@@ -13,6 +13,7 @@ mod dashboard;
 mod docs;
 mod elearn;
 mod ehall_grab;
+#[cfg(desktop)]
 mod embed;
 mod exams;
 mod endnote;
@@ -2328,6 +2329,7 @@ fn classroom_view(state: State<'_, AppState>) -> serde_json::Value {
 /// 「空教室页面就是空教室，ehall 的网页只放在 ehall 页面里」，所以这个页面完全看不见：
 /// 网页开在窗口右侧之外（被窗口裁掉），只用来取数。页面若掉登录态，
 /// 注入的自动填表脚本会自己登录（和 ehall 页面用的是同一段脚本）。
+#[cfg(desktop)]
 #[tauri::command]
 async fn classroom_query(
     app: tauri::AppHandle,
@@ -2437,6 +2439,7 @@ fn cache_classroom_payload(payload: &serde_json::Value) {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 async fn classroom_scrape(
     building: Option<String>,
@@ -2464,6 +2467,7 @@ async fn classroom_scrape(
 // --------------------------------------------------- ehall 实时抓取（WebView）
 
 /// 真正干活的部分（命令与验收钩子共用）
+#[cfg(desktop)]
 fn open_grab(app: &tauri::AppHandle, key: &str) -> Result<serde_json::Value, String> {
     let store = get_store();
     let source_key = format!("ehall_json_{key}");
@@ -2504,6 +2508,7 @@ fn open_grab(app: &tauri::AppHandle, key: &str) -> Result<serde_json::Value, Str
 }
 
 /// 打开 eHall 首页（只用来登录，不注入抓取脚本）
+#[cfg(desktop)]
 #[tauri::command]
 fn ehall_home_open(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
     if let Some(existing) = app.get_webview_window("ehall-home") {
@@ -2529,6 +2534,7 @@ fn ehall_home_open(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
 }
 
 /// 内嵌网页：在主窗口里贴一个子 Webview（位置/大小用 CSS 像素）
+#[cfg(desktop)]
 #[tauri::command]
 async fn embed_open(
     app: tauri::AppHandle,
@@ -2551,6 +2557,7 @@ async fn embed_open(
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_bounds(kind: String, x: f64, y: f64, width: f64, height: f64) -> serde_json::Value {
     match crate::embed::bounds(&kind, x, y, width, height) {
@@ -2559,6 +2566,7 @@ fn embed_bounds(kind: String, x: f64, y: f64, width: f64, height: f64) -> serde_
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_close(kind: String) -> serde_json::Value {
     match crate::embed::close(&kind) {
@@ -2567,6 +2575,7 @@ fn embed_close(kind: String) -> serde_json::Value {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_reload(kind: String) -> serde_json::Value {
     match crate::embed::reload(&kind) {
@@ -2575,6 +2584,7 @@ fn embed_reload(kind: String) -> serde_json::Value {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_navigate(kind: String, url: String) -> serde_json::Value {
     match crate::embed::navigate(&kind, &url) {
@@ -2583,18 +2593,21 @@ fn embed_navigate(kind: String, url: String) -> serde_json::Value {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_status(kind: String) -> serde_json::Value {
     crate::embed::status(&kind)
 }
 
 /// 当前面板的标签页列表（多标签页：前端每 1.5 秒问一次，顺便看有没有 pending 的新窗口）
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_tabs(kind: String) -> serde_json::Value {
     crate::embed::tabs_of(&kind)
 }
 
 /// 开一个新标签页（`add_child` 要在工作线程里调，所以 async + spawn_blocking）
+#[cfg(desktop)]
 #[tauri::command]
 async fn embed_new_tab(
     app: tauri::AppHandle,
@@ -2616,6 +2629,7 @@ async fn embed_new_tab(
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_select_tab(kind: String, index: usize) -> serde_json::Value {
     match crate::embed::select_tab(&kind, index) {
@@ -2624,6 +2638,7 @@ fn embed_select_tab(kind: String, index: usize) -> serde_json::Value {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn embed_close_tab(kind: String, index: usize) -> serde_json::Value {
     match crate::embed::close_tab(&kind, index) {
@@ -2924,6 +2939,7 @@ fn remember_mascot_desktop(on: bool) {
 /// 打开/显示桌面的看板娘小窗（置顶、无边框、不占任务栏）
 ///
 /// 用户 2026-11-12：要一个悬浮球，把文件或文字拖到上面就能直接发给 AI。
+#[cfg(desktop)]
 #[tauri::command]
 fn mascot_open(app: tauri::AppHandle) -> Result<(), String> {
     remember_mascot_desktop(true);
@@ -4717,6 +4733,7 @@ const CLICK_TIMETABLE_JS: &str = r#"(function(){
   return '';
 })()"#;
 
+#[cfg(desktop)]
 fn open_uis_window(app: &tauri::AppHandle) -> Result<(), String> {
     if let Some(win) = app.get_webview_window("uis-login") {
         let _ = win.show();
@@ -5517,6 +5534,7 @@ pub fn run() {
     // 内嵌网页（WebView2）的代理：这个环境变量要在**任何 webview 创建之前**设好，
     // 之后创建的所有 webview（主窗口、登录窗、看板娘、内嵌 eHall/eLearning…）都会继承。
     // 改设置后要重启才生效（后台请求是每次现读设置的，不用重启）。
+    #[cfg(windows)]
     if let Some(args) = crate::net::webview_args_string(crate::get_store()) {
         std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", args);
     }
@@ -5597,6 +5615,8 @@ pub fn run() {
             //
             // 想真退出：托盘右键菜单里「退出」，或者把设置 `tray_on_close` 设成 0
             // （老版本里这条默认是「关」，现在默认「缩到托盘」）。
+            // 托盘 / 关窗缩托盘都是桌面端专属：移动端由系统管生命周期，整段跳过。
+            #[cfg(desktop)]
             {
                 let handle = app.handle().clone();
                 // 托盘图标（点一下 = 显示主窗口）
@@ -5707,6 +5727,7 @@ pub fn run() {
                 }
             }
             // 上次是「开着看板娘」的状态 → 这次启动自己回来（配合关窗缩托盘）
+            #[cfg(desktop)]
             if mascot_desktop_on(get_store()) {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
@@ -5719,6 +5740,7 @@ pub fn run() {
             }
             // 验收/调试钩子：DANLUME_OPEN_MASCOT=1 时启动 2 秒后自动弹出看板娘小窗
             // （小窗没有侧边栏，靠界面设置脚本找不到入口时就靠它）
+            #[cfg(desktop)]
             if std::env::var("DANLUME_OPEN_MASCOT").is_ok() {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
@@ -5730,6 +5752,7 @@ pub fn run() {
                 });
             }
             // 验收/调试钩子：DANLUME_OPEN_UIS=1 时启动 2 秒后自动弹出 UIS 登录窗
+            #[cfg(desktop)]
             if std::env::var("DANLUME_OPEN_UIS").is_ok() {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
@@ -6072,6 +6095,129 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .run(tauri::generate_context!())
         .expect("启动 Tauri 失败");
+}
+
+// ------------------------------------------------------------------ 移动端占位命令
+// 下面这些命令依赖桌面专属能力（内嵌子 Webview `add_child`、多窗口 `WebviewWindowBuilder`、
+// 托盘、看板娘悬浮窗），iOS / Android 上没有对应实现。命令仍注册（前端不会收到「命令不存在」），
+// 但一律返回「只在桌面端可用」；对应的桌面端实现见各自 `#[cfg(desktop)]`。
+// 前端在移动端会把这些入口藏起来，这里只是兜底，保证命令名能被 `generate_handler!` 解析到。
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_open(
+    _app: tauri::AppHandle,
+    _kind: String,
+    _url: String,
+    _x: f64,
+    _y: f64,
+    _width: f64,
+    _height: f64,
+) -> Result<serde_json::Value, String> {
+    Ok(json!({ "ok": false, "error": "内嵌网页只在桌面端可用" }))
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_bounds(_kind: String, _x: f64, _y: f64, _width: f64, _height: f64) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用" })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_close(_kind: String) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用" })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_reload(_kind: String) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用" })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_navigate(_kind: String, _url: String) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用" })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_status(_kind: String) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用", "tabs": [] })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_tabs(_kind: String) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用", "tabs": [] })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_new_tab(
+    _app: tauri::AppHandle,
+    _kind: String,
+    _url: String,
+    _x: f64,
+    _y: f64,
+    _width: f64,
+    _height: f64,
+) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用", "tabs": [] })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_select_tab(_kind: String, _index: usize) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用" })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn embed_close_tab(_kind: String, _index: usize) -> serde_json::Value {
+    json!({ "ok": false, "error": "内嵌网页只在桌面端可用" })
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn classroom_query(
+    _app: tauri::AppHandle,
+    _campus: Option<String>,
+    _building: Option<String>,
+    _room: Option<String>,
+    _url: Option<String>,
+) -> Result<serde_json::Value, String> {
+    Err("空教室查询只在桌面端可用".to_string())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn classroom_scrape(_building: Option<String>, _room: Option<String>) -> Result<serde_json::Value, String> {
+    Err("空教室查询只在桌面端可用".to_string())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn ehall_home_open(_app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+    Err("登录 eHall 只在桌面端可用".to_string())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn mascot_open(_app: tauri::AppHandle) -> Result<(), String> {
+    Err("看板娘悬浮窗只在桌面端可用".to_string())
+}
+
+// 下面两个不是命令，但被多个命令（ehall_open / uis_open_login）与启动钩子调用；
+// 给移动端一个返回「不支持」的占位，保证那些调用点照样能编译。
+#[cfg(mobile)]
+fn open_grab(_app: &tauri::AppHandle, _key: &str) -> Result<serde_json::Value, String> {
+    Err("eHall 实时抓取只在桌面端可用".to_string())
+}
+
+#[cfg(mobile)]
+fn open_uis_window(_app: &tauri::AppHandle) -> Result<(), String> {
+    Err("统一身份认证登录窗口只在桌面端可用".to_string())
 }
 
 // ------------------------------------------------------------------ 文献方法流程图

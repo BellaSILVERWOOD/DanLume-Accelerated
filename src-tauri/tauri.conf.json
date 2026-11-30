@@ -36,7 +36,9 @@
   "bundle": {
     "active": true,
     "targets": [
-      "nsis"
+      "nsis",
+      "dmg",
+      "app"
     ],
     "icon": [
       "icons/icon.ico",
@@ -49,6 +51,12 @@
           "SimpChinese"
         ]
       }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    },
+    "iOS": {
+      "minimumSystemVersion": "13.0"
     }
   }
 }
