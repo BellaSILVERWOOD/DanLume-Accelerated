@@ -127,7 +127,13 @@ watch(pendingAiPrompt, (value) => {
   openAi();
 });
 const middleVisible = ref(true);
-const dockVisible = ref(true);
+// 触屏（iPad/手机）默认不开右栏：三栏放不下，右栏改成浮层，需要时再用「右栏」按钮开
+const dockVisible = ref(!isTouch);
+// 触屏抽屉：左导航默认收起，点标题栏 ☰ 滑出
+const navOpen = ref(false);
+function toggleNav() {
+  navOpen.value = !navOpen.value;
+}
 // 窗口布局记忆（旧版 sidebar_open / middle_width / pane_dock / agenda_*）
 const middleWidth = ref(760);
 const pinned = ref(false);
@@ -540,6 +546,8 @@ function navigate(key: PageKey) {
     middleVisible.value = true;
     void settingsSave({ sidebar_open: "1" });
   }
+  // 触屏抽屉：选完页面就收起来，把内容让出来
+  navOpen.value = false;
 }
 function openAgenda() {
   current.value = "calendar";
@@ -559,7 +567,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
 </script>
 
 <template>
-  <div class="shell" :class="{ 'panel-full': panelFull, 'is-touch': isTouch, 'is-ipad': isIPad }">
+  <div class="shell" :class="{ 'panel-full': panelFull, 'is-touch': isTouch, 'is-ipad': isIPad, 'nav-open': navOpen }">
     <!-- 首次使用：先注册 / 登录服务器账号（注册完才放行） -->
     <FirstRunGate v-if="needAccount" @done="needAccount = false" />
     <TitleBar
@@ -569,7 +577,10 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
       :mail-status="mailStatus"
       @toggle-middle="toggleMiddle"
       @toggle-dock="toggleDock"
+      @toggle-nav="toggleNav"
     />
+    <!-- 触屏抽屉打开时的半透明遮罩，点一下就收起来 -->
+    <div v-if="isTouch && navOpen" class="nav-backdrop" @click="navOpen = false" />
     <div class="workspace" :class="{ 'middle-off': !middleVisible, 'panel-full': panelFull }">
       <SideNav
         v-show="!panelFull"
@@ -829,6 +840,47 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* iPad/触屏：三栏改成「中栏全宽 + 左导航抽屉 + 右栏浮层」。
+   桌面端没有 .is-touch，这些规则完全不生效。 */
+.shell.is-touch .workspace,
+.shell.is-touch .workspace.middle-off {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell.is-touch .sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 90;
+  width: min(80vw, 300px);
+  transform: translateX(-100%);
+  transition: transform 180ms ease;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.shell.is-touch.nav-open .sidebar {
+  transform: translateX(0);
+}
+.shell.is-touch .dock {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 85;
+  width: min(88vw, 440px);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.shell.is-touch .splitter {
+  display: none;
+}
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: rgba(0, 0, 0, 0.34);
 }
 
 /* 专注计时胶囊：固定在右上角（用户 2026-11-15：以前这里完全没样式，等于看不见） */

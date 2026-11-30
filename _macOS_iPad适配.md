@@ -33,10 +33,13 @@
 
 | 文件 | 改动 |
 | --- | --- |
-| `src-tauri/tauri.conf.json` | `bundle.targets` 加 `dmg`/`app`；新增 `macOS.minimumSystemVersion=10.15`、`iOS.minimumSystemVersion=13.0` |
+| `src-tauri/tauri.conf.json` | `bundle.targets` 加 `dmg`/`app`；新增 `macOS.minimumSystemVersion=10.15`、`iOS.minimumSystemVersion=13.0`；图标列表加 `icon.icns` |
+| `src-tauri/icons/icon.icns` | **新生成**（从 512 图标升采样，含 icp4/icp5/ic07/ic08/ic09/ic10 六档） |
+| `src-tauri/icons/icon-1024.png` | **新生成**（1024 源，供 `npx tauri icon` 再精修） |
 | `src/lib/platform.ts` | 新增：前端平台探测（`isMac` / `isIOS` / `isIPad` / `isTouch` / `isDesktop` / `modKey`） |
-| `src/App.vue` | `.shell` 加 `is-touch` / `is-ipad` class；触屏加安全区（`env(safe-area-inset-*)`）避让 |
-| `src/layout/TitleBar.vue` | 触屏设备隐藏「最小化/最大化/关闭」三个窗口按钮（iPad 没有窗口 chrome） |
+| `src/App.vue` | `.shell` 加 `is-touch` / `is-ipad` / `nav-open` class；触屏安全区；**触屏响应式**：侧栏变抽屉、右栏变浮层 |
+| `src/layout/TitleBar.vue` | 触屏隐藏窗口按钮；加 ☰ 抽屉开关 |
+| `src/layout/SideNav.vue` | 触屏隐藏 eHall / 空教室 / 梅子三个桌面专属入口 |
 
 ## 3. 已验证 vs 代码级判断（不粉饰）
 
@@ -98,10 +101,10 @@ iPad 上跑起来后：主界面是同一套 Vue，靠「中栏 / 右栏」切�
 ## 7. 还差什么（按优先级）
 
 1. **Mac 上真机编译一遍**：`cargo check --target aarch64-apple-darwin`（或 x86_64）看 iOS 门控有没有漏网之鱼；我按 Tauri 2.12 源码核过 `add_child` / `WebviewWindowBuilder` / `tray` 都是 `#[cfg(desktop)]`，但没真编译。
-2. **图标**：生成 icns + iOS 图标集（第 4、5 节）。
+2. **iOS 图标集**：已生成 macOS 的 `icon.icns`；iOS 的 AppIcon 资源目录仍建议在 Mac 上 `npx tauri icon` 从 1024 源生成（`tauri ios init` 会带模板）。
 3. **macOS Keychain 存密码**：替换 `secrets.rs` 非 Windows 的 `plain:` 降级（要 entitlement）。
-4. **iPad 触屏 UI 精修**：三栏在 iPad 竖屏很挤（默认 208px 侧栏 + 右栏），建议做抽屉导航 + 右栏滑出、加大触控目标、安全区细节；这是「能用 → 好用」的一步，需要真机看着调。
-5. **桌面专属入口在 iPad 上隐藏**：`platform.ts` 已就位，可把侧栏里的 eHall/空教室/文档/公式等桌面专属页在触屏下收起（本轮只做了标题栏窗口按钮 + 安全区）。
+4. **iPad 触屏精修（已打底，待真机调）**：抽屉导航 + 右栏浮层 + 安全区已做好（`npm run build` 通过，但没在真机看效果）；页面级的大按钮、手势、竖屏细节还要真机过一遍。
+5. **桌面专属页在 iPad 上的剩余隐藏**：eHall / 空教室 / 梅子已藏；文档、公式、作业这些「部分桌面功能」页面仍可见（PDF 阅读 / 公式转换在 App 内能跑，但「用外部程序打开 / xelatex 编译」在 iPad 上不可用，需要时再在页面里分级隐藏）。
 
 ## 8. 注意
 

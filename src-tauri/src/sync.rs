@@ -212,7 +212,33 @@ pub fn sync_now() -> Result<Value, String> {
     let mut applied = 0usize;
     if let Some(list) = reply.get("items").and_then(|value| value.as_array()) {
         for item in list {
-            if item.get("kind").and_then(|value| value.as_str()) != Some("event") {
+            let kind = item.get("kind").and_then(|value| value.as_str()).unwrap_or("");
+            if kind == "campus_notice" {
+                // 手机端/其他端推上来的教务通知：落进本地通知表，和本地抓到的走同一套展示
+                if item.get("deleted").and_then(|v| v.as_bool()).unwrap_or(false) {
+                    continue;
+                }
+                if let Some(payload) = item
+                    .get("payload")
+                    .and_then(|v| v.as_str())
+                    .and_then(|text| serde_json::from_str::<Value>(text).ok())
+                {
+                    let field = |key: &str| {
+                        payload.get(key).and_then(|v| v.as_str()).unwrap_or("")
+                    };
+                    let title = field("title");
+                    if !title.is_empty() {
+                        let source = {
+                            let raw = field("source");
+                            if raw.is_empty() { "campus".to_string() } else { raw.to_string() }
+                        };
+                        let _ = store.add_notice(&source, title, field("url"), field("published_at"));
+                        applied += 1;
+                    }
+                }
+                continue;
+            }
+            if kind != "event" {
                 continue;
             }
             let uid = item.get("uid").and_then(|value| value.as_str()).unwrap_or("");

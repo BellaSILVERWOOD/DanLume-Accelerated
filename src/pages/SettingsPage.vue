@@ -5,7 +5,16 @@ import { computed, onMounted, reactive, ref } from "vue";
 import Card from "../components/Card.vue";
 import SoftButton from "../components/SoftButton.vue";
 import { invoke } from "@tauri-apps/api/core";
-import { commerceEntitlement, commerceSupport } from "../api";
+import {
+  classEventSave,
+  classEventsDay,
+  classJoin,
+  classLeave,
+  classSync,
+  commerceEntitlement,
+  commerceSupport,
+} from "../api";
+import type { ClassEvent } from "../api";
 import IconBadge from "../components/IconBadge.vue";
 import AdminPanel from "../components/AdminPanel.vue";
 import AccountPanel from "../components/AccountPanel.vue";
@@ -454,6 +463,74 @@ async function sendFeedback() {
     commerce.error = result.error || "提交失败";
   }
   commerce.busy = false;
+}
+
+/** 班级共用日程 */
+const classroom = reactive({
+  classId: "",
+  role: "",
+  input: "",
+  busy: false,
+  today: [] as ClassEvent[],
+  date: "",
+  message: "",
+  error: "",
+});
+
+async function loadClassroom() {
+  const values = await settingsAll();
+  classroom.classId = values.values["class_id"] ?? "";
+  if (classroom.classId) {
+    classroom.role = await classSync(classroom.classId);
+    const day = classroom.date || new Date().toISOString().slice(0, 10);
+    classroom.date = day;
+    classroom.today = await classEventsDay(day);
+  }
+}
+
+async function joinClassroom() {
+  classroom.error = "";
+  const result = await classJoin(classroom.input);
+  if (!result.ok) {
+    classroom.error = result.error || "加入失败";
+    return;
+  }
+  classroom.message = result.role === "admin" ? "已加入，你是管理员" : "已加入";
+  classroom.input = "";
+  await loadClassroom();
+}
+
+async function leaveClassroom() {
+  await classLeave(classroom.classId);
+  classroom.classId = "";
+  classroom.role = "";
+  classroom.today = [];
+  classroom.message = "已退出班级";
+}
+
+async function refreshClassDay(day: string) {
+  classroom.date = day;
+  classroom.today = classroom.classId ? await classEventsDay(day) : [];
+}
+
+async function publishClassEvent() {
+  classroom.error = "";
+  const title = window.prompt("班级日程标题（如：周五班会）");
+  if (!title) return;
+  const result = await classEventSave(classroom.classId, {
+    uid: "",
+    title,
+    description: "",
+    date: classroom.date || new Date().toISOString().slice(0, 10),
+    start_time: "",
+    end_time: "",
+  });
+  if (!result.ok) {
+    classroom.error = result.error || "发布失败";
+    return;
+  }
+  classroom.message = "已发布到班级日程";
+  await refreshClassDay(classroom.date);
 }
 
 async function doCloudSync() {
@@ -936,6 +1013,14 @@ const cards: CardDef[] = [
     key: "data",
     title: "数据与关于",
     subtitle: "备份数据库、看数据都在哪、当前版本",
+    category: "其他",
+    fields: [],
+    actions: [],
+  },
+  {
+    key: "classroom",
+    title: "班级",
+    subtitle: "辅导员/班干部可以发班级日程（班会、通知、集体活动）；同学都能看到。个人日程不会共享。",
     category: "其他",
     fields: [],
     actions: [],
@@ -1508,6 +1593,7 @@ async function doBackup() {
 onMounted(async () => {
   await load();
   await loadCommerce();
+  await loadClassroom();
   await refreshMemories();
   info.value = await dataInfo();
   void refreshAdminFlag();
@@ -1613,6 +1699,53 @@ async function refreshAdminFlag() {
               <div class="hint">
                 DanLume {{ info?.version || "" }} · {{ info?.kernel || "" }} ·
                 界面与功能对齐 PySide6 版，数据共用同一份 lumina.db
+              </div>
+            </div>
+          </template>
+
+          <template v-if="card.key === 'classroom'">
+            <div class="field">
+              <div v-if="!classroom.classId">
+                <div class="label">加入班级</div>
+                <input
+                  v-model="classroom.input"
+                  class="text-input"
+                  placeholder="班级号，如 fudan-2026-cs2"
+                />
+                <div class="row-actions">
+                  <SoftButton variant="primary" :height="30" :font-size="12.5" @click="joinClassroom">
+                    加入
+                  </SoftButton>
+                </div>
+                <div class="hint">
+                  第一个加入的人是管理员，可以发班级日程；其他人只读。个人日程不会上传，也不会被管理员看到。
+                </div>
+              </div>
+              <div v-else>
+                <div class="label">{{ classroom.classId }}（{{ classroom.role === "admin" ? "管理员" : "成员" }}）</div>
+                <div class="row-actions">
+                  <SoftButton :height="30" :font-size="12.5" @click="refreshClassDay(classroom.date)">
+                    刷新当天
+                  </SoftButton>
+                  <SoftButton
+                    v-if="classroom.role === 'admin'"
+                    variant="primary"
+                    :height="30"
+                    :font-size="12.5"
+                    @click="publishClassEvent"
+                  >
+                    发班级日程
+                  </SoftButton>
+                  <SoftButton :height="30" :font-size="12.5" @click="leaveClassroom">退出班级</SoftButton>
+                </div>
+                <div class="hint">{{ classroom.date }} 的班级日程</div>
+                <div v-if="!classroom.today.length" class="hint">这天没有班级日程</div>
+                <div v-for="ev in classroom.today" :key="ev.uid" class="hint">
+                  {{ ev.start_time || "全天" }} · {{ ev.title }}
+                  <span v-if="ev.description"> — {{ ev.description }}</span>
+                </div>
+                <div v-if="classroom.message" class="hint">{{ classroom.message }}</div>
+                <div v-if="classroom.error" class="err">{{ classroom.error }}</div>
               </div>
             </div>
           </template>

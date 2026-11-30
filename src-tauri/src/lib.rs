@@ -209,6 +209,40 @@ fn commerce_entitlement() -> serde_json::Value {
     commerce::entitlement()
 }
 
+/// 班级共用日程：加入 / 退出 / 我的班级 / 同步 / 保存 / 某天列表
+#[tauri::command]
+fn class_join(class_id: String) -> Result<serde_json::Value, String> {
+    commerce::join_class(&class_id)
+}
+
+#[tauri::command]
+fn class_leave(class_id: String) -> Result<serde_json::Value, String> {
+    commerce::leave_class(&class_id)
+}
+
+#[tauri::command]
+fn class_list() -> Result<serde_json::Value, String> {
+    commerce::classes()
+}
+
+#[tauri::command]
+fn class_sync(class_id: String) -> Result<serde_json::Value, String> {
+    commerce::sync_class_events(&class_id)
+}
+
+#[tauri::command]
+fn class_event_save(class_id: String, event: serde_json::Value) -> Result<serde_json::Value, String> {
+    commerce::save_class_event(&class_id, &event)
+}
+
+#[tauri::command]
+fn class_events_day(date: String) -> Result<serde_json::Value, String> {
+    get_store()
+        .class_events_on(&date)
+        .map(|rows| serde_json::json!({ "items": rows }))
+        .map_err(|err| err.to_string())
+}
+
 /// 商业化：咨询 / 投诉留言
 #[tauri::command]
 fn commerce_support(kind: String, contact: String, body: String) -> Result<serde_json::Value, String> {
@@ -5877,6 +5911,12 @@ pub fn run() {
             commerce_schools,
             commerce_entitlement,
             commerce_support,
+            class_join,
+            class_leave,
+            class_list,
+            class_sync,
+            class_event_save,
+            class_events_day,
             get_settings,
             set_setting,
             recent_notices,

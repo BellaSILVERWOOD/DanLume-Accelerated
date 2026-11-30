@@ -470,6 +470,16 @@ pub(crate) fn post_json_auth(
     request_json("POST", &url, Some(body), Some(&token))
 }
 
+/// 带账号令牌的 JSON DELETE（退出班级用）
+pub(crate) fn delete_json_auth(store: &Store, path: &str) -> Result<Value, ApiError> {
+    let token = token(store);
+    if token.is_empty() {
+        return Err(ApiError::config("还没登录账号"));
+    }
+    let url = endpoint(store, path)?;
+    request_json("DELETE", &url, None, Some(&token))
+}
+
 /// 公开接口的 JSON GET（例如 /api/v1/schools，不需要令牌）
 pub(crate) fn get_json_public(store: &Store, path: &str) -> Result<Value, ApiError> {
     let url = endpoint(store, path)?;

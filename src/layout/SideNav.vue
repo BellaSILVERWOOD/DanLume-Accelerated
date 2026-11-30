@@ -3,6 +3,7 @@
 import IconGlyph from "../components/IconGlyph.vue";
 import SoftButton from "../components/SoftButton.vue";
 import type { GlyphName } from "../icons";
+import { isTouch } from "../lib/platform";
 
 export type PageKey =
   | "dashboard"
@@ -37,15 +38,15 @@ const emit = defineEmits<{
   (e: "mascot"): void;
 }>();
 
-const NAV: { key: PageKey | "ai"; label: string; glyph: GlyphName }[] = [
+const NAV: { key: PageKey | "ai"; label: string; glyph: GlyphName; desktopOnly?: boolean }[] = [
   { key: "dashboard", label: "仪表板", glyph: "INFO" },
   { key: "calendar", label: "日历", glyph: "CALENDAR" },
   { key: "mail", label: "邮箱", glyph: "MAIL" },
   { key: "notices", label: "通知", glyph: "BELL" },
   { key: "memos", label: "备忘", glyph: "DOCUMENT" },
   { key: "homework", label: "作业", glyph: "DOWNLOAD" },
-  { key: "ehall", label: "eHall", glyph: "FOLDER" },
-  { key: "classroom", label: "空教室", glyph: "CALENDAR" },
+  { key: "ehall", label: "eHall", glyph: "FOLDER", desktopOnly: true },
+  { key: "classroom", label: "空教室", glyph: "CALENDAR", desktopOnly: true },
   { key: "docs", label: "文档", glyph: "DOCUMENT" },
   { key: "lit", label: "文献库", glyph: "FOLDER" },
   { key: "latex", label: "公式", glyph: "EDIT" },
@@ -74,7 +75,7 @@ function isActive(item: { key: PageKey | "ai" }): boolean {
     <div class="section">导航</div>
     <nav>
       <button
-        v-for="item in NAV"
+        v-for="item in NAV.filter((one) => !(one.desktopOnly && isTouch))"
         :key="item.key"
         class="nav-item"
         :class="{ active: isActive(item) }"
@@ -92,8 +93,8 @@ function isActive(item: { key: PageKey | "ai" }): boolean {
       </SoftButton>
       <SoftButton glyph="MAIL" :height="38" @click="emit('new-mail')">新邮件</SoftButton>
       <SoftButton glyph="CLOCK" :height="38" @click="emit('focus')">专注模式</SoftButton>
-      <!-- 看板娘「梅子」：桌面置顶小窗，把文件拖进去就直接发给 AI -->
-      <SoftButton glyph="INFO" :height="38" @click="emit('mascot')">梅子</SoftButton>
+      <!-- 看板娘「梅子」：桌面置顶小窗，把文件拖进去就直接发给 AI；触屏端没有这个悬浮窗 -->
+      <SoftButton v-if="!isTouch" glyph="INFO" :height="38" @click="emit('mascot')">梅子</SoftButton>
     </div>
 
     <div class="spacer" />

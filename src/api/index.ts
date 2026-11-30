@@ -1610,6 +1610,74 @@ export async function commerceSupport(
   }
 }
 
+/* ---------------------------------------------------------------- 班级共用日程
+ * 只在「班级日历」里共享：辅导员/班干部发的班会、通知、集体活动；个人日程不上传。 */
+
+export interface ClassEvent {
+  uid: string;
+  class_id: string;
+  title: string;
+  description: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+}
+
+export async function classList(): Promise<{ class_id: string; role: string }[]> {
+  if (!isTauri) return [];
+  try {
+    const value = await invoke<{ items?: { class_id: string; role: string }[] }>("class_list");
+    return value.items ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function classJoin(classId: string): Promise<{ ok: boolean; role?: string; error?: string }> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里不能加入班级" };
+  try {
+    const value = await invoke<{ ok?: boolean; role?: string }>("class_join", { classId });
+    return { ok: value.ok !== false, role: value.role };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
+export async function classLeave(classId: string): Promise<void> {
+  if (!isTauri) return;
+  await invoke("class_leave", { classId }).catch(() => undefined);
+}
+
+export async function classSync(classId: string): Promise<string> {
+  if (!isTauri) return "member";
+  try {
+    const value = await invoke<{ role?: string }>("class_sync", { classId });
+    return value.role ?? "member";
+  } catch {
+    return "member";
+  }
+}
+
+export async function classEventSave(classId: string, event: Partial<ClassEvent>): Promise<{ ok: boolean; error?: string }> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里不能修改班级日程" };
+  try {
+    await invoke("class_event_save", { classId, event });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
+export async function classEventsDay(date: string): Promise<ClassEvent[]> {
+  if (!isTauri) return [];
+  try {
+    const value = await invoke<{ items?: ClassEvent[] }>("class_events_day", { date });
+    return value.items ?? [];
+  } catch {
+    return [];
+  }
+}
+
 /* ---------------------------------------------------------------- 设置 */
 
 export async function settingsAll(): Promise<{

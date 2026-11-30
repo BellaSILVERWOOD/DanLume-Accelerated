@@ -21,6 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: "toggle-middle"): void;
   (e: "toggle-dock"): void;
+  (e: "toggle-nav"): void;
 }>();
 
 const maximized = ref(false);
@@ -33,6 +34,16 @@ async function onMaximize() {
 
 <template>
   <div class="titlebar" data-tauri-drag-region>
+    <!-- 触屏抽屉：iPad 上没有常驻左导航，点 ☰ 滑出菜单 -->
+    <button
+      v-if="isTouch"
+      class="icon-btn nav-toggle"
+      @click="emit('toggle-nav')"
+      title="菜单"
+      aria-label="菜单"
+    >
+      ☰
+    </button>
     <div class="brand" data-tauri-drag-region>
       <span class="logo">
         <IconGlyph name="CALENDAR" :size="14" color="#fff" />
@@ -149,6 +160,11 @@ async function onMaximize() {
   color: var(--text-soft);
   border-radius: 7px;
   cursor: pointer;
+}
+.nav-toggle {
+  font-size: 15px;
+  line-height: 1;
+  margin-right: 4px;
 }
 .icon-btn:hover,
 .win-btn:hover {

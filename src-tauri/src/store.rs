@@ -178,6 +178,21 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
         "CREATE TABLE IF NOT EXISTS sync_tombstones (uid TEXT PRIMARY KEY, deleted_at TEXT NOT NULL)",
         [],
     )?;
+    // 班级共用日程本地缓存（2026-12-01）：单独执行，别和上面那条语句混在一起
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS class_events (
+            uid         TEXT PRIMARY KEY,
+            class_id    TEXT    NOT NULL,
+            title       TEXT    NOT NULL DEFAULT '',
+            description TEXT    NOT NULL DEFAULT '',
+            date        TEXT    NOT NULL DEFAULT '',
+            start_time  TEXT    NOT NULL DEFAULT '',
+            end_time    TEXT    NOT NULL DEFAULT '',
+            updated_at  TEXT    NOT NULL DEFAULT '',
+            deleted     INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS idx_class_events_date ON class_events(date);",
+    )?;
     // 历史 bug 修复：以前「标记完成」「过期自动完成」直接写母事件的 done，
     // 于是整条重复系列（含以后每一次）全变成已完成。这里把那次完成挪到它自己
     // 那一天，母事件复位；之后再标记完成只会记进 done_dates，不再带坏整条系列。
@@ -430,7 +445,15 @@ pub struct Store {
 impl Store {
     pub fn open() -> rusqlite::Result<Self> {
         paths::ensure_data_dir();
-        let conn = Connection::open(paths::db_path())?;
+        Self::open_at(&paths::db_path())
+    }
+
+    /// 打开指定路径的库（测试用：不碰全局数据目录，避免和环境变量型用例互相干扰）
+    pub fn open_at(path: &std::path::Path) -> rusqlite::Result<Self> {
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let conn = Connection::open(path)?;
         conn.pragma_update(None, "journal_mode", "WAL")?;
         conn.execute_batch(SCHEMA)?;
         migrate(&conn)?;
@@ -806,6 +829,58 @@ impl Store {
             }
         }
         Ok(changed > 0)
+    }
+
+    // ---------------------------------------------------------- 班级共用日程
+    /// 覆盖本地班级日程缓存（服务器下发后整体替换；墓碑一起存，展示时过滤）
+    pub fn class_events_replace(&self, class_id: &str, rows: &[serde_json::Value]) -> rusqlite::Result<()> {
+        let conn = self.lock();
+        conn.execute("DELETE FROM class_events WHERE class_id = ?1", params![class_id])?;
+        for row in rows {
+            let text = |key: &str| row.get(key).and_then(|v| v.as_str()).unwrap_or("").to_string();
+            conn.execute(
+                "INSERT OR REPLACE INTO class_events(uid, class_id, title, description, date,
+                   start_time, end_time, updated_at, deleted)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+                params![
+                    text("uid"),
+                    class_id,
+                    text("title"),
+                    text("description"),
+                    text("date"),
+                    text("start_time"),
+                    text("end_time"),
+                    text("updated_at"),
+                    row.get("deleted").and_then(|v| v.as_bool()).unwrap_or(false) as i64
+                ],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// 某一天的班级日程（不含墓碑）
+    pub fn class_events_on(&self, date: &str) -> rusqlite::Result<Vec<serde_json::Value>> {
+        let conn = self.lock();
+        let mut stmt = conn.prepare(
+            "SELECT uid, class_id, title, description, date, start_time, end_time
+             FROM class_events WHERE date = ?1 AND deleted = 0 ORDER BY start_time",
+        )?;
+        let rows = stmt.query_map(params![date], |row| {
+            Ok(serde_json::json!({
+                "uid": row.get::<_, String>(0)?,
+                "class_id": row.get::<_, String>(1)?,
+                "title": row.get::<_, String>(2)?,
+                "description": row.get::<_, String>(3)?,
+                "date": row.get::<_, String>(4)?,
+                "start_time": row.get::<_, String>(5)?,
+                "end_time": row.get::<_, String>(6)?,
+            }))
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row?);
+        }
+        Ok(out)
     }
 
     // ---------------------------------------------------------- 多端同步
