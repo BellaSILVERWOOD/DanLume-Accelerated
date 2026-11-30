@@ -43,6 +43,7 @@ mod secrets;
 mod semantic;
 mod store;
 mod sync;
+mod commerce;
 mod student;
 mod summary;
 #[cfg(test)]
@@ -193,6 +194,24 @@ fn update_event(
 fn delete_event(id: i64, state: State<'_, AppState>) -> Result<bool, String> {
     let _ = &state;
     get_store().delete_event(id).map_err(|err| err.to_string())
+}
+
+/// 商业化：学校名单（公开；服务器没部署时退回只支持复旦）
+#[tauri::command]
+fn commerce_schools() -> serde_json::Value {
+    commerce::schools()
+}
+
+/// 商业化：当前账号权益（未登录 / 服务器不可达时返回免费套餐）
+#[tauri::command]
+fn commerce_entitlement() -> serde_json::Value {
+    commerce::entitlement()
+}
+
+/// 商业化：咨询 / 投诉留言
+#[tauri::command]
+fn commerce_support(kind: String, contact: String, body: String) -> Result<serde_json::Value, String> {
+    commerce::send_support(&kind, &contact, &body)
 }
 
 /// 多端同步一次：推本地改动、拉别的设备的改动（需要登录 + 服务器）
@@ -5832,6 +5851,9 @@ pub fn run() {
             delete_event,
             event_set_done,
             sync_events_now,
+            commerce_schools,
+            commerce_entitlement,
+            commerce_support,
             get_settings,
             set_setting,
             recent_notices,

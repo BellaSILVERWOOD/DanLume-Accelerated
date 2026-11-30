@@ -32,6 +32,7 @@ import {
   papersSemanticIndex,
   papersSemanticSearch,
   papersSemanticStatus,
+  commerceEntitlement,
   pickFiles,
   papersAdd,
   papersSearch,
@@ -974,8 +975,21 @@ function paperToolText(paper: Paper): string {
     .join("\n\n");
 }
 const toolBusy = ref(false);
+// 商业化门禁：三个论文工具按服务器返回的 entitlement.features 显示（现阶段全免费）
+const entFeatures = ref<string[]>(["schedule", "papers"]);
+onMounted(async () => {
+  const ent = await commerceEntitlement();
+  entFeatures.value = ent.features ?? ["schedule", "papers"];
+});
+function hasFeature(name: string): boolean {
+  return entFeatures.value.includes(name);
+}
+function featureLockedHint(label: string): void {
+  message.value = `${label}是订阅功能；现阶段服务器还没开放，上线后会按账号权益自动可用`;
+}
 const toolResult = ref("");
 async function runPaperCheck() {
+  if (!hasFeature("paper_check")) { featureLockedHint("查重"); return; }
   const paper = selected.value;
   if (!paper || toolBusy.value) return;
   const text = paperToolText(paper);
@@ -994,6 +1008,7 @@ async function runPaperCheck() {
   }
 }
 async function runPaperAiRate() {
+  if (!hasFeature("ai_rate")) { featureLockedHint("AI 率"); return; }
   const paper = selected.value;
   if (!paper || toolBusy.value) return;
   const text = paperToolText(paper);
@@ -1012,6 +1027,7 @@ async function runPaperAiRate() {
   }
 }
 async function runPaperBeautify() {
+  if (!hasFeature("paper_beautify")) { featureLockedHint("美化"); return; }
   const paper = selected.value;
   if (!paper || toolBusy.value) return;
   const text = paperToolText(paper);

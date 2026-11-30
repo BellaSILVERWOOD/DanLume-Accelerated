@@ -5,6 +5,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import Card from "../components/Card.vue";
 import SoftButton from "../components/SoftButton.vue";
 import { invoke } from "@tauri-apps/api/core";
+import { commerceEntitlement, commerceSupport } from "../api";
 import IconBadge from "../components/IconBadge.vue";
 import AdminPanel from "../components/AdminPanel.vue";
 import AccountPanel from "../components/AccountPanel.vue";
@@ -414,6 +415,46 @@ const migrate = reactive({
 
 /** 云端同步（多端数据同步）：推本地改动、拉别的设备的改动 */
 const cloudSync = reactive({ busy: false, message: "", error: "" });
+
+/** 权益与反馈 */
+const commerce = reactive({
+  plan: "free",
+  features: [] as string[],
+  billing: false,
+  kind: "consult" as "consult" | "complaint",
+  contact: "",
+  body: "",
+  busy: false,
+  message: "",
+  error: "",
+});
+
+async function loadCommerce() {
+  const ent = await commerceEntitlement();
+  commerce.plan = ent.plan;
+  commerce.features = ent.features ?? [];
+  commerce.billing = ent.billing_enabled === true;
+}
+
+async function sendFeedback() {
+  if (commerce.busy) return;
+  commerce.busy = true;
+  commerce.message = "";
+  commerce.error = "";
+  const result = await commerceSupport(commerce.kind, commerce.contact, commerce.body);
+  if (result.ok) {
+    commerce.body = "";
+    commerce.message =
+      result.forwarding === "sent"
+        ? "已提交，并已转发到客服邮箱"
+        : result.forwarding === "skipped"
+          ? "已提交（客服邮箱还没配置，只在后台留档）"
+          : "已提交（转发邮件失败，但后台已留档）";
+  } else {
+    commerce.error = result.error || "提交失败";
+  }
+  commerce.busy = false;
+}
 
 async function doCloudSync() {
   if (cloudSync.busy) return;
@@ -895,6 +936,14 @@ const cards: CardDef[] = [
     key: "data",
     title: "数据与关于",
     subtitle: "备份数据库、看数据都在哪、当前版本",
+    category: "其他",
+    fields: [],
+    actions: [],
+  },
+  {
+    key: "commerce",
+    title: "权益与反馈",
+    subtitle: "当前套餐 / 可用能力；有问题或建议可以直接留言（会转发到客服邮箱）",
     category: "其他",
     fields: [],
     actions: [],
@@ -1458,6 +1507,7 @@ async function doBackup() {
 
 onMounted(async () => {
   await load();
+  await loadCommerce();
   await refreshMemories();
   info.value = await dataInfo();
   void refreshAdminFlag();
@@ -1564,6 +1614,57 @@ async function refreshAdminFlag() {
                 DanLume {{ info?.version || "" }} · {{ info?.kernel || "" }} ·
                 界面与功能对齐 PySide6 版，数据共用同一份 lumina.db
               </div>
+            </div>
+          </template>
+
+          <template v-if="card.key === 'commerce'">
+            <div class="field">
+              <div class="label">当前套餐</div>
+              <div class="hint">
+                {{ commerce.plan === "pro" ? "Pro（付费）" : "免费版" }} · 可用能力：
+                {{ commerce.features.join("、") || "（无）" }}
+              </div>
+              <div class="hint">
+                现阶段所有功能免费开放；论文查重 / 美化 / AI 率等付费能力已在服务器预留，
+                上线后按账号权益自动生效，客户端不需要更新。
+              </div>
+              <div v-if="!commerce.billing" class="hint">计费功能当前关闭。</div>
+            </div>
+
+            <div class="field">
+              <div class="label">问题反馈 / 投诉</div>
+              <div class="row-actions">
+                <SoftButton :height="30" :font-size="12.5" @click="commerce.kind = 'consult'">
+                  {{ commerce.kind === "consult" ? "● 咨询" : "咨询" }}
+                </SoftButton>
+                <SoftButton :height="30" :font-size="12.5" @click="commerce.kind = 'complaint'">
+                  {{ commerce.kind === "complaint" ? "● 投诉" : "投诉" }}
+                </SoftButton>
+              </div>
+              <input
+                v-model="commerce.contact"
+                class="text-input"
+                placeholder="联系方式（邮箱或手机号，可空）"
+              />
+              <textarea
+                v-model="commerce.body"
+                class="text-input"
+                rows="5"
+                placeholder="写清楚遇到什么问题、在哪个页面、大概什么时候"
+              />
+              <div class="row-actions">
+                <SoftButton
+                  variant="primary"
+                  :height="30"
+                  :font-size="12.5"
+                  :disabled="commerce.busy"
+                  @click="sendFeedback"
+                >
+                  {{ commerce.busy ? "发送中…" : "提交" }}
+                </SoftButton>
+              </div>
+              <div v-if="commerce.message" class="hint">{{ commerce.message }}</div>
+              <div v-if="commerce.error" class="err">{{ commerce.error }}</div>
             </div>
           </template>
 
@@ -2801,6 +2902,18 @@ async function refreshAdminFlag() {
 }
 .uis-status .dot.off {
   background: var(--warning, #c98a1a);
+}
+/* 权益与反馈卡：联系方式 / 留言框 */
+.text-input {
+  width: 100%;
+  min-height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: var(--card-alt);
+  color: var(--text);
+  font-size: 12.5px;
+  padding: 6px 8px;
+  resize: vertical;
 }
 /* 抓到了但 Canvas 不认（401 等）：红点，别再用「已就绪」误导人 */
 .uis-status .dot.bad {

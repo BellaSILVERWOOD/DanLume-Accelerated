@@ -1577,6 +1577,39 @@ export async function paperBeautify(
   return invoke("paper_beautify", { title, text });
 }
 
+/* ---------------------------------------------------------------- 商业化（院校 / 权益 / 留言）
+ * 规则以服务器为准（_开发文档.md §14）：客户端只按接口返回值显示，不硬编码收费规则。
+ * 服务器没部署时，Rust 侧会退回「只有复旦 + 免费套餐」。 */
+
+export interface EntitlementInfo {
+  plan: string;
+  features: string[];
+  billing_enabled: boolean;
+}
+
+export async function commerceEntitlement(): Promise<EntitlementInfo> {
+  if (!isTauri) return { plan: "free", features: ["schedule", "papers"], billing_enabled: false };
+  try {
+    return await invoke<EntitlementInfo>("commerce_entitlement");
+  } catch {
+    return { plan: "free", features: ["schedule", "papers"], billing_enabled: false };
+  }
+}
+
+/** 服务器没部署 / 没联网时返回 null，调用方按「免费」处理 */
+export async function commerceSupport(
+  kind: "consult" | "complaint",
+  contact: string,
+  body: string,
+): Promise<{ ok: boolean; id?: number; forwarding?: string; error?: string }> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里发不了留言" };
+  try {
+    return await invoke("commerce_support", { kind, contact, body });
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
 /* ---------------------------------------------------------------- 设置 */
 
 export async function settingsAll(): Promise<{

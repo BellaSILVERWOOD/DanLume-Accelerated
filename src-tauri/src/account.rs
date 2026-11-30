@@ -470,6 +470,22 @@ pub(crate) fn post_json_auth(
     request_json("POST", &url, Some(body), Some(&token))
 }
 
+/// 公开接口的 JSON GET（例如 /api/v1/schools，不需要令牌）
+pub(crate) fn get_json_public(store: &Store, path: &str) -> Result<Value, ApiError> {
+    let url = endpoint(store, path)?;
+    request_json("GET", &url, None, None)
+}
+
+/// 带账号令牌的 JSON GET（例如 /api/v1/entitlement）；没登录时返回 Ok(None)
+pub(crate) fn get_json_auth_opt(store: &Store, path: &str) -> Result<Option<Value>, ApiError> {
+    let token = token(store);
+    if token.is_empty() {
+        return Ok(None);
+    }
+    let url = endpoint(store, path)?;
+    request_json("GET", &url, None, Some(&token)).map(Some)
+}
+
 // ---------------------------------------------------------------- token 处理
 
 /// 把 register / login / refresh 返回的 token 存下来，并记下账号信息。
