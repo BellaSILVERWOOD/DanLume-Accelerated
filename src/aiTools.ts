@@ -35,6 +35,9 @@ export const SLOW_TOOLS = [
   "elearning_courses",
   "elearning_download",
   "timetable_fetch",
+  "course_search",
+  "course_check",
+  "course_plan",
   "fs_search",
 ];
 
@@ -120,6 +123,31 @@ export const AI_TOOLS: AiTool[] = [
     label: "抓课表",
     desc: "用教务登录态抓课表并写进日历",
     risk: "mid",
+    on: true,
+    group: "课程与教务",
+  },
+  // 选课：只有复旦账号（服务端下发 course_selection 能力）才会真的给模型；这里列出来方便核对
+  {
+    name: "course_search",
+    label: "查选课班次",
+    desc: "查复旦某学期的教学班（只读本地快照；仅复旦账号）",
+    risk: "low",
+    on: true,
+    group: "课程与教务",
+  },
+  {
+    name: "course_check",
+    label: "能不能选",
+    desc: "按学生画像判断能否选某班次并给理由（仅复旦账号）",
+    risk: "low",
+    on: true,
+    group: "课程与教务",
+  },
+  {
+    name: "course_plan",
+    label: "排无冲突课表",
+    desc: "自动排出几套无冲突课表（仅复旦账号）",
+    risk: "low",
     on: true,
     group: "课程与教务",
   },

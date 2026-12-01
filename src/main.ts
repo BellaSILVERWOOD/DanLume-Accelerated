@@ -2,7 +2,16 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import "./styles/tokens.css";
 import "./styles/base.css";
+/* iOS 风格皮肤：只在 html[data-platform="ios"] 时生效（见下方平台探测），桌面端不加载任何样式变化 */
+import "./styles/ios.css";
 import "./theme";
+import { isIOS } from "./lib/platform";
+
+// 平台标记：给 CSS 一个总开关，iOS / iPad 上挂 data-platform="ios"，
+// 由 styles/ios.css 接管整套视觉（Liquid Glass 导航栏、分组列表、系统色、SF 字体）。
+if (isIOS) {
+  document.documentElement.dataset.platform = "ios";
+}
 
 createApp(App).mount("#app");
 

@@ -6,6 +6,9 @@ import Card from "../components/Card.vue";
 import SoftButton from "../components/SoftButton.vue";
 import { invoke } from "@tauri-apps/api/core";
 import {
+  campusState,
+  campusSubmit,
+  campusUpload,
   classEventSave,
   classEventsDay,
   classJoin,
@@ -465,6 +468,75 @@ async function sendFeedback() {
   commerce.busy = false;
 }
 
+/** 学生认证（非复旦）：上传校园卡 / 录取通知书，管理员后台审核 */
+const campus = reactive({
+  status: "none" as string,
+  school: "",
+  busy: false,
+  fileName: "",
+  dataB64: "",
+  message: "",
+  error: "",
+});
+
+const CAMPUS_LABELS: Record<string, string> = {
+  fudan: "复旦邮箱，已通过",
+  verified: "已通过审核",
+  pending: "已提交，等待管理员审核",
+  rejected: "未通过审核，可以重新提交",
+  none: "未认证（只能用日程和论文）",
+};
+
+async function loadCampus() {
+  const state = await campusState();
+  campus.status = state.campus_status || "none";
+}
+
+async function pickCampusImage(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    campus.error = "图片不能超过 5 MB";
+    return;
+  }
+  campus.fileName = file.name;
+  const buffer = await file.arrayBuffer();
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+  campus.dataB64 = btoa(binary);
+  campus.error = "";
+}
+
+async function submitCampus() {
+  if (campus.busy) return;
+  campus.busy = true;
+  campus.message = "";
+  campus.error = "";
+  if (!campus.dataB64) {
+    campus.error = "请先选择照片";
+    campus.busy = false;
+    return;
+  }
+  const uploaded = await campusUpload(campus.dataB64);
+  if (!uploaded.ok || !uploaded.path) {
+    campus.error = uploaded.error || "上传失败";
+    campus.busy = false;
+    return;
+  }
+  const result = await campusSubmit(campus.school, uploaded.path);
+  if (result.ok) {
+    campus.message = result.message || "已提交";
+    campus.dataB64 = "";
+    campus.fileName = "";
+    await loadCampus();
+  } else {
+    campus.error = result.error || "提交失败";
+  }
+  campus.busy = false;
+}
+
 /** 班级共用日程 */
 const classroom = reactive({
   classId: "",
@@ -498,6 +570,7 @@ async function joinClassroom() {
   classroom.message = result.role === "admin" ? "已加入，你是管理员" : "已加入";
   classroom.input = "";
   await loadClassroom();
+  await loadCampus();
 }
 
 async function leaveClassroom() {
@@ -1751,6 +1824,37 @@ async function refreshAdminFlag() {
           </template>
 
           <template v-if="card.key === 'commerce'">
+            <div class="field">
+              <div class="label">学生认证</div>
+              <div class="hint">当前状态：{{ CAMPUS_LABELS[campus.status] || campus.status }}</div>
+              <template v-if="campus.status === 'pending' || campus.status === 'none' || campus.status === 'rejected'">
+                <div class="hint">
+                  其他高校的同学请用本校 edu.cn 邮箱注册，然后上传校园卡或录取通知书的照片；
+                  管理员确认后，校内能力（导入 cookie、课表、eLearning）才会开放。
+                </div>
+                <input v-model="campus.school" class="text-input" placeholder="学校（如 上海交通大学）" />
+                <div class="row-actions">
+                  <label class="text-input" style="cursor:pointer">
+                    {{ campus.fileName || "选择照片（png / jpg / webp，≤5 MB）" }}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" @change="pickCampusImage" />
+                  </label>
+                </div>
+                <div class="row-actions">
+                  <SoftButton
+                    variant="primary"
+                    :height="30"
+                    :font-size="12.5"
+                    :disabled="campus.busy"
+                    @click="submitCampus"
+                  >
+                    {{ campus.busy ? "提交中…" : "提交认证" }}
+                  </SoftButton>
+                </div>
+                <div v-if="campus.message" class="hint">{{ campus.message }}</div>
+                <div v-if="campus.error" class="err">{{ campus.error }}</div>
+              </template>
+            </div>
+
             <div class="field">
               <div class="label">当前套餐</div>
               <div class="hint">

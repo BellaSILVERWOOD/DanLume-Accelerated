@@ -480,6 +480,28 @@ pub(crate) fn delete_json_auth(store: &Store, path: &str) -> Result<Value, ApiEr
     request_json("DELETE", &url, None, Some(&token))
 }
 
+/// 发一段原始字节（上传图片用）：返回 (状态码, 响应文本)
+pub(crate) fn post_raw(url: &str, body: &[u8], bearer: &str) -> Result<(u16, String), ApiError> {
+    let agent = agent(url);
+    let result = agent
+        .post(url)
+        .set("Authorization", &format!("Bearer {bearer}"))
+        .set("Content-Type", "application/octet-stream")
+        .send_bytes(body);
+    match result {
+        Ok(response) => {
+            let status = response.status();
+            let text = response.into_string().unwrap_or_default();
+            Ok((status, text))
+        }
+        Err(ureq::Error::Status(status, response)) => {
+            let text = response.into_string().unwrap_or_default();
+            Ok((status, text))
+        }
+        Err(ureq::Error::Transport(exc)) => Err(ApiError::offline(format!("连不上服务器：{exc}"))),
+    }
+}
+
 /// 公开接口的 JSON GET（例如 /api/v1/schools，不需要令牌）
 pub(crate) fn get_json_public(store: &Store, path: &str) -> Result<Value, ApiError> {
     let url = endpoint(store, path)?;
@@ -565,6 +587,8 @@ fn apply_session(store: &Store, value: &Value, fresh_login: bool) -> Result<(), 
             &at.format("%Y-%m-%d %H:%M:%S").to_string(),
         );
     }
+    // 登录响应里也带学校与能力（服务端权威）
+    remember_identity(store, value);
     Ok(())
 }
 
@@ -838,9 +862,24 @@ pub fn logout() -> Value {
     json!({ "ok": true, "logged_in": false, "username": username })
 }
 
+/// 拉一次 `/me` 并记下学校与能力。服务端明确拒绝（封号 403 等）→ 清掉能力，
+/// 免得撤了授权之后选课页和 AI 工具还在（复审 #2）。
 pub fn me() -> Result<Value, ApiError> {
     let store = crate::get_store();
-    let value = authed(&store, "GET", "/api/v1/me", None)?;
+    match refresh_identity_from_server(&store) {
+        Ok(value) => Ok(value),
+        Err(err) => {
+            if err.http_status == 403 {
+                let _ = store.set_setting("server_capabilities", "");
+            }
+            Err(err)
+        }
+    }
+}
+
+/// 从服务端刷新学校与能力（登录后、窗口重新聚焦时调用；不推荐 = 不联网）
+fn refresh_identity_from_server(store: &Store) -> Result<Value, ApiError> {
+    let value = authed(store, "GET", "/api/v1/me", None)?;
     // 顺手把角色记下来：客户端要靠它决定「管理员入口」显不显示
     if let Some(account) = value.get("account").or_else(|| value.get("user")) {
         if let Some(role) = account.get("role").and_then(|one| one.as_str()) {
@@ -852,7 +891,75 @@ pub fn me() -> Result<Value, ApiError> {
     } else if let Some(role) = value.get("role").and_then(|one| one.as_str()) {
         let _ = store.set_setting("server_role", role);
     }
+    // 学校与校内能力（服务端权威）：顶层或 account 对象里都可能带
+    remember_identity(store, &value);
     Ok(value)
+}
+
+/// 把 `/me` 或登录响应里的学校与能力记下来（客户端只认服务端下发的这两项）
+///
+/// 能力存成逗号分隔的字符串 `server_capabilities`；学校存 `server_school`。
+pub fn remember_identity(store: &Store, value: &Value) {
+    let account = value.get("account").or_else(|| value.get("user")).unwrap_or(value);
+    let mut has_capabilities = false;
+    for node in [value, account] {
+        if let Some(school) = node.get("school").and_then(|one| one.as_str()) {
+            let _ = store.set_setting("server_school", school.trim());
+        }
+        if let Some(caps) = node.get("capabilities").and_then(|one| one.as_array()) {
+            has_capabilities = true;
+            let text = caps
+                .iter()
+                .filter_map(|c| c.as_str())
+                .map(|c| c.trim())
+                .filter(|c| !c.is_empty())
+                .collect::<Vec<_>>()
+                .join(",");
+            let _ = store.set_setting("server_capabilities", &text);
+        }
+    }
+    if !has_capabilities {
+        // 老服务端不带能力字段：清掉旧的，宁可当作没能力（安全默认）
+        let _ = store.set_setting("server_capabilities", "");
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn force_expire_token(store: &Store) {
+    // 清掉记忆设备留下的「记住」标志（「记住这台设备」默认开，只记日期不会过期）
+    let _ = store.set_setting("remember_device", "0");
+    let _ = store.set_setting("relogin_on_expire", "1");
+    let _ = store.set_setting("server_session_expires_at", "2000-01-01 00:00:00");
+}
+
+/// 测试用：让 refresh_identity 的联网请求必然失败（服务器地址指到本机不存在端口）
+#[cfg(test)]
+pub(crate) fn force_offline(store: &Store) {
+    let _ = store.set_setting("server_url", "http://127.0.0.1:1");
+}
+
+/// 测试用：把一个临时令牌记进本机，模拟「已经登录」（密码类只写不看，这里只是一个占位密文）
+#[cfg(test)]
+pub(crate) fn test_login_token(store: &Store) {
+    set_token(store, TOKEN_KEY, "test-token-0000").expect("写测试令牌");
+}
+
+/// 选课能力随时间变化：联网确认一次（封号 / 撤掉 schools_official 后不能再显示选课）
+pub fn refresh_identity() -> Value {
+    let store = crate::get_store();
+    if !logged_in(&store) {
+        let _ = store.set_setting("server_capabilities", "");
+        return json!({ "ok": true, "online": false });
+    }
+    match refresh_identity_from_server(&store) {
+        Ok(_) => json!({ "ok": true, "online": true }),
+        Err(err) => {
+            if err.http_status == 403 {
+                let _ = store.set_setting("server_capabilities", "");
+            }
+            json!({ "ok": false, "online": false, "error": err.kind })
+        }
+    }
 }
 
 /// 这台机器上登录的服务器账号是不是管理员（`/me` 里那个 role；没登录就是普通用户）
@@ -909,7 +1016,12 @@ pub fn announcements(store: &Store, since: i64) -> Result<Value, ApiError> {
 /// 设置页 / 标题栏要的一份汇总
 pub fn state() -> Value {
     let store = crate::get_store();
-    let url = server_url(&store);
+    state_of(&store)
+}
+
+/// 同上，但用指定的商店（测试用；全局 Store 与测试商店不一定是同一个）
+fn state_of(store: &Store) -> Value {
+    let url = server_url(store);
     json!({
         "server_url": url,
         "default_server": DEFAULT_SERVER,
@@ -919,6 +1031,8 @@ pub fn state() -> Value {
         "role": store.setting("server_role").unwrap_or_default(),
         "is_admin": is_admin(&store),
         "account_id": store.setting("server_account_id").unwrap_or_default(),
+        "school": store.setting("server_school").unwrap_or_default(),
+        "capabilities": crate::commerce::capability_list(&store),
         "device_fingerprint": device_fingerprint(&store),
         "token_expires_at": store.setting("server_token_expires_at").unwrap_or_default(),
         "has_refresh_token": !refresh_token(&store).is_empty(),
@@ -973,6 +1087,47 @@ mod tests {
         store.set_setting("server_url", "https://example.com/").unwrap();
         assert_eq!(server_url(&store), "https://example.com");
         let _ = std::fs::remove_dir_all(std::env::temp_dir().join("danlume-account-url-test"));
+    }
+
+    #[test]
+    fn school_and_capabilities_are_extracted_from_me_payload() {
+        // 顶层字段
+        let name = format!("danlume-account-cap-{}", std::process::id());
+        let store = temp_store(&name);
+        remember_identity(&store, &serde_json::json!({"username": "u", "school": "sjtu", "capabilities": []}));
+        assert_eq!(store.setting("server_school").unwrap_or_default(), "sjtu");
+        assert!(crate::commerce::capability_list(&store).is_empty());
+        // 登录响应的 account 对象里带的也能读出来（单独一个商店，避免全局 Store 串用）
+        let name2 = format!("danlume-account-cap2-{}", std::process::id());
+        let store2 = temp_store(&name2);
+        remember_identity(
+            &store2,
+            &serde_json::json!({"token": "x", "account": {"school": "fudan", "capabilities": ["course_selection"]}}),
+        );
+        assert_eq!(store2.setting("server_school").unwrap_or_default(), "fudan");
+        assert_eq!(store2.setting("server_capabilities").unwrap_or_default(), "course_selection");
+        assert_eq!(state_of(&store2)["school"], "fudan");
+        // 老服务端不带能力字段 → 清空（安全默认）
+        remember_identity(&store2, &serde_json::json!({"school": "fudan"}));
+        assert!(store2.setting("server_capabilities").unwrap_or_default().is_empty());
+        let _ = std::fs::remove_dir_all(std::env::temp_dir().join(name));
+        let _ = std::fs::remove_dir_all(std::env::temp_dir().join(name2));
+    }
+
+    #[test]
+    fn refresh_identity_clears_capabilities_once_logged_out() {
+        let name = format!("danlume-account-refresh-{}", std::process::id());
+        let store = temp_store(&name);
+        test_login_token(&store);
+        store.set_setting("server_capabilities", "course_selection").unwrap();
+        assert!(crate::commerce::has_capability(&store, "course_selection"));
+        // 令牌过期 / 退出 → 能力立刻失效，连「上次拉到的」也不留
+        force_expire_token(&store);
+        force_offline(&store);
+        let out = refresh_identity();
+        assert_eq!(out["online"], serde_json::json!(false));
+        assert!(store.setting("server_capabilities").unwrap_or_default().is_empty());
+        let _ = std::fs::remove_dir_all(std::env::temp_dir().join(name));
     }
 
     #[test]

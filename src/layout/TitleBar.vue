@@ -6,7 +6,7 @@ import IconGlyph from "../components/IconGlyph.vue";
 import Pill from "../components/Pill.vue";
 import AnnouncementBell from "../components/AnnouncementBell.vue";
 import { state, toggleMode } from "../theme";
-import { isTouch } from "../lib/platform";
+import { isTouch, isPhone } from "../lib/platform";
 import {
   windowClose,
   windowMinimize,
@@ -49,11 +49,12 @@ async function onMaximize() {
         <IconGlyph name="CALENDAR" :size="14" color="#fff" />
       </span>
       <span class="name">DanLume</span>
-      <span class="tagline">日程与工作汇报</span>
+      <span v-if="!isPhone" class="tagline">日程与工作汇报</span>
     </div>
     <div class="spacer" data-tauri-drag-region />
     <div class="actions">
       <button
+        v-if="!isPhone"
         class="chip"
         :class="{ on: middleVisible }"
         @click="emit('toggle-middle')"
@@ -62,6 +63,7 @@ async function onMaximize() {
         中栏
       </button>
       <button
+        v-if="!isPhone"
         class="chip"
         :class="{ on: dockVisible }"
         @click="emit('toggle-dock')"

@@ -8,21 +8,25 @@
 // 这里纯前端探测，进任何页面都能同步用，不阻塞首屏。
 
 const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-const platform =
-  typeof navigator !== "undefined" ? (navigator.platform || "") : "";
 const maxTouchPoints =
   typeof navigator !== "undefined" && navigator.maxTouchPoints
     ? navigator.maxTouchPoints
     : 0;
 
-/** 桌面 macOS（MacBook / iMac / Mac mini …） */
-export const isMac = /Macintosh|Mac OS X/i.test(ua) || /Mac/i.test(platform);
+/** 桌面 macOS（MacBook / iMac …，不含 iPadOS 桌面模式、iPhone） */
+export const isMac = /Macintosh/.test(ua) && maxTouchPoints === 0;
 
-/** 苹果移动端：iPhone / iPad（含 iPadOS 伪装成 MacIntel 的情况） */
-export const isIOS = /iPhone|iPad|iPod/i.test(ua) || (isMac && maxTouchPoints > 1);
+/** iPhone / iPod touch */
+export const isIPhone = /iPhone|iPod/i.test(ua);
 
-/** iPad：够大、是触屏的 iOS 设备 */
-export const isIPad = /iPad/i.test(ua) || (isIOS && maxTouchPoints > 1);
+/** iPad：UA 带 iPad，或 iPadOS 13+ 桌面模式（UA 报 Macintosh 但带触摸） */
+export const isIPad = /iPad/i.test(ua) || (/Macintosh/.test(ua) && maxTouchPoints > 1);
+
+/** 苹果移动端：iPhone / iPad */
+export const isIOS = isIPhone || isIPad;
+
+/** 手机尺寸的 iOS 设备（iPhone） */
+export const isPhone = isIPhone;
 
 /** 触屏设备（手机 / 平板） */
 export const isTouch = maxTouchPoints > 0;

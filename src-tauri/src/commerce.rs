@@ -24,6 +24,26 @@ pub fn schools() -> Value {
     }
 }
 
+/// 服务端下发的校内能力清单（`server_capabilities`，逗号分隔）。没登录 → 空
+pub fn capability_list(store: &crate::store::Store) -> Vec<String> {
+    if !crate::account::logged_in(store) {
+        return Vec::new();
+    }
+    store
+        .setting("server_capabilities")
+        .unwrap_or_default()
+        .split(',')
+        .map(|one| one.trim().to_string())
+        .filter(|one| !one.is_empty())
+        .collect()
+}
+
+/// 这台机器上的账号有没有某项校内能力（例如 `course_selection`）。
+/// 服务端权威：服务端没下发、或还没登录 → 没有（安全默认）。
+pub fn has_capability(store: &crate::store::Store, cap: &str) -> bool {
+    capability_list(store).iter().any(|one| one == cap)
+}
+
 /// 当前账号权益；没登录或服务器不可达时返回免费套餐
 pub fn entitlement() -> Value {
     let store = crate::get_store();
@@ -127,6 +147,68 @@ pub fn save_class_event(class_id: &str, event: &Value) -> Result<Value, String> 
     Ok(value)
 }
 
+// ---------------------------------------------------------------- 学生认证（非复旦）
+
+/// 我的认证状态（fudan / pending / verified / rejected / none）
+pub fn campus_status() -> Value {
+    let store = crate::get_store();
+    crate::account::get_json_auth_opt(&store, "/api/v1/campus/me")
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| json!({ "campus_status": "none", "verification": null }))
+}
+
+/// 提交认证材料（`image_path` 是服务端 `/uploads` 返回的路径）
+pub fn submit_campus(school: &str, image_path: &str) -> Result<Value, String> {
+    let path = image_path.trim();
+    if path.is_empty() {
+        return Err("请先选择校园卡或录取通知书的照片".to_string());
+    }
+    let store = crate::get_store();
+    crate::account::post_json_auth(
+        &store,
+        "/api/v1/campus/verify",
+        &json!({ "school": school.trim(), "image_path": path }),
+    )
+    .map_err(|err| err.to_string())
+}
+
+/// 上传图片字节到服务器，返回 path。
+/// 桌面端没有现成的「读文件」直接给 Rust 用，这里由前端读成 base64 传进来（图片一般几百 KB）。
+pub fn upload_image(data_b64: &str) -> Result<String, String> {
+    use base64::Engine;
+    let token = crate::account::token(&crate::get_store());
+    if token.is_empty() {
+        return Err("还没登录账号".to_string());
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data_b64.trim())
+        .map_err(|err| format!("图片解码失败：{err}"))?;
+    if bytes.len() > 5 * 1024 * 1024 {
+        return Err("图片不能超过 5 MB".to_string());
+    }
+    let store = crate::get_store();
+    let base = crate::account::server_url(&store);
+    if base.is_empty() {
+        return Err("服务器地址为空".to_string());
+    }
+    let (status, text) = crate::account::post_raw(
+        &format!("{base}/api/v1/uploads"),
+        &bytes,
+        &token,
+    )
+    .map_err(|err| err.to_string())?;
+    if !(200..300).contains(&status) {
+        return Err(format!("上传失败（{status}）：{}", text.chars().take(200).collect::<String>()));
+    }
+    let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+    value
+        .get("path")
+        .and_then(|v| v.as_str())
+        .map(|v| v.to_string())
+        .ok_or_else(|| "服务器没有返回路径".to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,6 +229,22 @@ mod class_tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::env::set_var("LUMINA_DATA_DIR", &dir);
         crate::store::Store::open().expect("建临时库失败")
+    }
+
+    #[test]
+    fn capability_defaults_to_none_when_not_logged_in() {
+        let dir = std::env::temp_dir().join(format!("danlume-commerce-cap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = crate::store::Store::open_at(&dir.join("lumina.db")).unwrap();
+        store.set_setting("server_capabilities", "course_selection").unwrap();
+        assert!(!has_capability(&store, "course_selection"), "没登录时写了设置也不给");
+        crate::account::test_login_token(&store);
+        assert!(has_capability(&store, "course_selection"));
+        assert!(!has_capability(&store, "something_else"));
+        store.set_setting("server_capabilities", "").unwrap();
+        assert!(capability_list(&store).is_empty(), "服务端撤掉能力 → 本地立刻失效");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

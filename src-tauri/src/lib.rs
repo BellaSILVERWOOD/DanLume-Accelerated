@@ -45,6 +45,7 @@ mod semantic;
 mod store;
 mod sync;
 mod commerce;
+mod course_selection;
 mod student;
 mod summary;
 #[cfg(test)]
@@ -207,6 +208,22 @@ fn commerce_schools() -> serde_json::Value {
 #[tauri::command]
 fn commerce_entitlement() -> serde_json::Value {
     commerce::entitlement()
+}
+
+/// 学生认证（非复旦）：查状态 / 上传照片 / 提交
+#[tauri::command]
+fn campus_status() -> serde_json::Value {
+    commerce::campus_status()
+}
+
+#[tauri::command]
+fn campus_upload(data_b64: String) -> Result<String, String> {
+    commerce::upload_image(&data_b64)
+}
+
+#[tauri::command]
+fn campus_submit(school: String, image_path: String) -> Result<serde_json::Value, String> {
+    commerce::submit_campus(&school, &image_path)
 }
 
 /// 班级共用日程：加入 / 退出 / 我的班级 / 同步 / 保存 / 某天列表
@@ -4313,6 +4330,12 @@ fn account_me() -> Result<serde_json::Value, account::ApiError> {
     account::me()
 }
 
+/// 刷新学校与能力（登录后 / 窗口重新聚焦时调；封号或撤掉 schools_official 后选课要立刻下线）
+#[tauri::command]
+fn account_refresh_identity() -> serde_json::Value {
+    account::refresh_identity()
+}
+
 #[tauri::command]
 fn account_devices() -> Result<serde_json::Value, account::ApiError> {
     account::devices()
@@ -5540,6 +5563,87 @@ fn spawn_timetable_watcher() {
     });
 }
 
+/// 选课：本机账号现在能不能用（页面导航、AI 工具开关都按它）
+#[tauri::command]
+fn course_capability() -> serde_json::Value {
+    let store = get_store();
+    serde_json::json!({
+        "ok": true,
+        "enabled": commerce::has_capability(store, course_selection::COURSE_SELECTION_CAP),
+        "school": store.setting("server_school").unwrap_or_default(),
+        "capabilities": commerce::capability_list(store),
+    })
+}
+
+/// 选课：抓一次全量班次（学期留空会先落课表页自动认），成功就存快照
+#[tauri::command]
+async fn course_fetch(semester: String) -> serde_json::Value {
+    let store = get_store();
+    let dir = course_selection::data_dir();
+    course_selection::fetch_with(store, &dir, &semester, |sem| {
+        course_selection::fetch_live(store, sem)
+    })
+}
+
+/// 选课：某个学期的全部班次（读本地快照）
+#[tauri::command]
+async fn course_catalog(semester: String) -> serde_json::Value {
+    let dir = course_selection::data_dir();
+    course_selection::catalog_with(get_store(), &dir, &semester)
+}
+
+/// 选课：按学生画像判「能不能选」
+#[tauri::command]
+async fn course_check(
+    semester: String,
+    profile: serde_json::Value,
+    codes: Vec<String>,
+) -> serde_json::Value {
+    course_selection::check_with(get_store(), &course_selection::data_dir(), &semester, &profile, &codes)
+}
+
+/// 选课：一组班次之间的冲突
+#[tauri::command]
+async fn course_conflicts(semester: String, codes: Vec<String>) -> serde_json::Value {
+    course_selection::conflicts_with(get_store(), &course_selection::data_dir(), &semester, &codes)
+}
+
+/// 选课：自动排课
+#[tauri::command]
+async fn course_plan(
+    semester: String,
+    profile: serde_json::Value,
+    wanted: serde_json::Value,
+    busy: serde_json::Value,
+    prefs: serde_json::Value,
+) -> serde_json::Value {
+    course_selection::plan_with(
+        get_store(),
+        &course_selection::data_dir(),
+        &semester,
+        &profile,
+        &wanted,
+        &busy,
+        &prefs,
+    )
+}
+
+/// 选课：把选中的班次写进日历
+#[tauri::command]
+async fn course_import(
+    semester: String,
+    codes: Vec<String>,
+    term_start: String,
+) -> serde_json::Value {
+    course_selection::import_with(
+        get_store(),
+        &course_selection::data_dir(),
+        &semester,
+        &codes,
+        &term_start,
+    )
+}
+
 /// 手动同步一次（前端 / 验收脚本用）
 #[tauri::command]
 fn timetable_sync_now(state: State<'_, AppState>) -> serde_json::Value {
@@ -5910,6 +6014,13 @@ pub fn run() {
             sync_events_now,
             commerce_schools,
             commerce_entitlement,
+            course_capability,
+            course_fetch,
+            course_catalog,
+            course_check,
+            course_conflicts,
+            course_plan,
+            course_import,
             commerce_support,
             class_join,
             class_leave,
@@ -5917,6 +6028,9 @@ pub fn run() {
             class_sync,
             class_event_save,
             class_events_day,
+            campus_status,
+            campus_submit,
+            campus_upload,
             get_settings,
             set_setting,
             recent_notices,
@@ -6110,6 +6224,7 @@ pub fn run() {
             account_login,
             account_logout,
             account_me,
+            account_refresh_identity,
             account_devices,
             account_kick_device,
             account_delete_me,

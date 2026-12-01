@@ -1610,6 +1610,46 @@ export async function commerceSupport(
   }
 }
 
+/* ---------------------------------------------------------------- 学生认证（非复旦）
+ * 复旦邮箱注册即通过；其他高校邮箱需要上传校园卡 / 录取通知书，管理员在后台审核。 */
+
+export interface CampusState {
+  campus_status: "fudan" | "pending" | "verified" | "rejected" | "none";
+  verification: { status: string; school: string; created_at: string } | null;
+}
+
+export async function campusState(): Promise<CampusState> {
+  if (!isTauri) return { campus_status: "none", verification: null };
+  try {
+    return await invoke<CampusState>("campus_status");
+  } catch {
+    return { campus_status: "none", verification: null };
+  }
+}
+
+/** base64（不带 data: 前缀）上传图片，返回服务器路径 */
+export async function campusUpload(base64: string): Promise<{ ok: boolean; path?: string; error?: string }> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里不能上传" };
+  try {
+    const path = await invoke<string>("campus_upload", { dataB64: base64 });
+    return { ok: true, path };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
+export async function campusSubmit(
+  school: string,
+  imagePath: string,
+): Promise<{ ok: boolean; campus_status?: string; message?: string; error?: string }> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里不能提交" };
+  try {
+    return await invoke("campus_submit", { school, imagePath });
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
 /* ---------------------------------------------------------------- 班级共用日程
  * 只在「班级日历」里共享：辅导员/班干部发的班会、通知、集体活动；个人日程不上传。 */
 
@@ -3584,4 +3624,140 @@ export async function uisGrabProfile(): Promise<{
 }> {
   if (!isTauri) return { ok: false, error: "browser preview" };
   return invoke("uis_grab_profile");
+}
+
+/* ------------------------------------------------------------- 选课（复旦全量班次） */
+
+export type CourseBlock = { weeks: number[]; weekday: number; startUnit: number; endUnit: number; room: string };
+
+export type CourseReason = { key: string; effect: "pass" | "fail" | "unknown" | "priority"; text: string };
+
+export type CourseLesson = {
+  lessonId: string;
+  code: string;
+  courseCode: string;
+  name: string;
+  credits: number | null;
+  teachers: string[];
+  dept: string;
+  exam: string;
+  stdCount: number | null;
+  limitCount: number | null;
+  sel: string;
+  blocks: CourseBlock[];
+  unparsed: string[];
+  route: { kind: "ug" | "pg"; reason: string };
+};
+
+export type CourseCatalog = {
+  ok: boolean;
+  denied?: boolean;
+  capability?: boolean;
+  error?: string;
+  kind?: "live" | "cache" | "seed";
+  semester?: string;
+  fetchedAt?: string;
+  stale?: boolean;
+  lessons?: CourseLesson[];
+  unparsed?: string[];
+};
+
+export type CourseVerdict = {
+  code: string;
+  level: "ok" | "maybe" | "no";
+  reasons: CourseReason[];
+  matchedBranch: number | null;
+  route?: { kind: "ug" | "pg"; reason: string };
+};
+
+export type CourseConflict = {
+  a: string;
+  b: string;
+  weekday: number;
+  startUnit: number;
+  endUnit: number;
+  weeks: number[];
+};
+
+export type CoursePlan = {
+  lessons: string[];
+  conflicts: number;
+  missing: string[];
+  morning: number;
+  gaps: number;
+  score: number;
+};
+
+export type CourseProfile = {
+  grade: string;
+  dept: string;
+  major: string;
+  train_type: string;
+  gender: string;
+  category: string;
+  degree_student: string;
+  level: string;
+};
+
+export async function courseCapability(): Promise<{
+  ok: boolean;
+  enabled: boolean;
+  school: string;
+  capabilities: string[];
+}> {
+  if (!isTauri) return { ok: false, enabled: false, school: "", capabilities: [] };
+  return invoke("course_capability");
+}
+
+export async function courseFetch(semester: string): Promise<Record<string, unknown>> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里不能抓教务" };
+  return invoke("course_fetch", { semester });
+}
+
+export async function courseCatalog(semester: string): Promise<CourseCatalog> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里没有班次数据" };
+  return invoke<CourseCatalog>("course_catalog", { semester });
+}
+
+export async function courseCheck(
+  semester: string,
+  profile: CourseProfile,
+  codes: string[],
+): Promise<{ ok: boolean; items: CourseVerdict[]; error?: string; denied?: boolean }> {
+  if (!isTauri) return { ok: false, items: [] };
+  return invoke("course_check", { semester, profile, codes });
+}
+
+export async function courseConflicts(
+  semester: string,
+  codes: string[],
+): Promise<{ ok: boolean; items: CourseConflict[]; denied?: boolean }> {
+  if (!isTauri) return { ok: true, items: [] };
+  return invoke("course_conflicts", { semester, codes });
+}
+
+export async function coursePlan(
+  semester: string,
+  profile: CourseProfile,
+  wanted: { course_code: string; teacher: string; required: boolean }[],
+  busy: CourseBlock[],
+  prefs: { avoid_morning: boolean; minimize_gaps: boolean; max_results: number },
+): Promise<{ ok: boolean; plans: CoursePlan[]; error?: string; denied?: boolean; reasons?: { courseCode: string; reason: string }[] }> {
+  if (!isTauri) return { ok: true, plans: [] };
+  return invoke("course_plan", { semester, profile, wanted, busy, prefs });
+}
+
+export async function courseImport(
+  semester: string,
+  codes: string[],
+  termStart: string,
+): Promise<{ ok: boolean; added?: number; skipped?: number; term_start?: string; error?: string }> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里不能写日历" };
+  return invoke("course_import", { semester, codes, termStart });
+}
+
+/** 联网刷新学校与能力（/me）；封号或撤掉 schools_official 后选课要立刻下线 */
+export async function accountRefreshIdentity(): Promise<{ ok: boolean; online: boolean }> {
+  if (!isTauri) return { ok: true, online: false };
+  return invoke("account_refresh_identity");
 }

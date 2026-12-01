@@ -16,6 +16,9 @@ pub const MAX_TOOL_ROUNDS: usize = 1000;
 /// 全局总开关（与旧版同名）
 pub const TOOLS_ENABLED_KEY: &str = "ai_tools_enabled";
 
+/// 选课工具（只读；没有 course_selection 能力时不下发、也不执行）
+pub const COURSE_TOOLS: [&str; 3] = ["course_search", "course_check", "course_plan"];
+
 /// 每次执行前都要用户点头的工具（旧版是弹窗确认；v2 由模型先问、带 confirm=true 再执行）
 pub const NEEDS_CONFIRM: [&str; 7] = [
     "mail_send",
@@ -127,6 +130,49 @@ pub fn catalog() -> Vec<Value> {
                  "term_start": p("string", "学期第一周周一 YYYY-MM-DD，留空则按文件里的日期算"),
                  "ics_path": p("string", "导出的 .ics 文件路径（v2 走这条通路）"),
              }), &[]),
+        // ---------------- 选课（复旦；只读本地快照，不主动联网） ----------------
+        spec("course_search", "查选课班次",
+             "查复旦某个学期的全部教学班（课序号、老师、上课时间、已选/上限、考核方式、选课条件）。\
+              给 profile 会顺手告诉我这个学生每个班次「能不能选」的判断。数据来自选课页最近一次刷新的本地快照。",
+             "low", true,
+             json!({
+                 "semester": p("string", "学期号（如 529 = 2026-2027 第 2 学期），留空=上次用的"),
+                 "keyword": p("string", "课名 / 课程代码 / 课序号里包含的字，可留空"),
+                 "teacher": p("string", "只看这位老师，可留空"),
+                 "dept": p("string", "只看这个院系，可留空"),
+                 "profile": {
+                     "type": "object",
+                     "description": "学生画像：grade / dept / major / train_type / gender / category / degree_student / level（空串=不知道）",
+                 },
+                 "limit": p("integer", "最多返回几条，默认 20"),
+             }), &[]),
+        spec("course_check", "能不能选",
+             "判断这个学生能不能选这些班次，逐条给出理由。规则：年级包含是优先级不是禁止；院系/专业/性别等「包含」是硬限制；\
+              学生没填的画像项按「可能能选·待核对」处理。",
+             "low", true,
+             json!({
+                 "semester": p("string", "学期号，留空=上次用的"),
+                 "profile": {
+                     "type": "object",
+                     "description": "学生画像：grade / dept / major / train_type / gender / category / degree_student / level",
+                 },
+                 "codes": p("string", "课序号，逗号分隔（如 MATH10027.14,PHYS10002.03）"),
+             }), &["profile", "codes"]),
+        spec("course_plan", "排无冲突课表",
+             "给定要修的课和学生画像，自动排出几套互不冲突的课表（可要求少早八 / 少空档 / 指定老师）。",
+             "low", true,
+             json!({
+                 "semester": p("string", "学期号，留空=上次用的"),
+                 "profile": { "type": "object", "description": "学生画像（同 course_check）" },
+                 "wanted": {
+                     "type": "array",
+                     "description": "要修的课：[{course_code, teacher(可空), required}]",
+                     "items": { "type": "object" },
+                 },
+                 "avoid_morning": p("boolean", "少排第 1–2 节"),
+                 "minimize_gaps": p("boolean", "少留空档"),
+                 "max_results": p("integer", "最多几个方案，默认 5"),
+             }), &["profile", "wanted"]),
         // ---------------- 本地文件 ----------------
         spec("fs_list", "看本地目录",
              "列出本机某个目录里的文件（只能在你允许的目录里）。", "low", true,
@@ -384,6 +430,12 @@ pub fn definitions(store: &Store) -> Vec<Value> {
             if name == "contacts_search" && !crate::student::ai_allowed(store) {
                 return false;
             }
+            // 选课：只有服务端下发了 course_selection 能力的复旦账号才给这三个工具
+            if COURSE_TOOLS.contains(&name.as_str())
+                && !crate::commerce::has_capability(store, crate::course_selection::COURSE_SELECTION_CAP)
+            {
+                return false;
+            }
             tool_on(store, &name)
         })
         .map(|one| {
@@ -572,6 +624,10 @@ fn dispatch_inner(
         "elearning_courses" => elearning_courses(store, &args),
         "elearning_download" => crate::ai_tools_net::elearning_download(store, &args),
         "timetable_fetch" => timetable_fetch(store, &args),
+        // ---------- 选课 ----------
+        "course_search" => course_search(store, &args),
+        "course_check" => course_check(store, &args),
+        "course_plan" => course_plan(store, &args),
         other => fail(format!("没有这个工具：{other}")),
     };
     result
@@ -1394,6 +1450,214 @@ fn timetable_fetch(store: &Store, args: &Value) -> Value {
     }
 }
 
+// ------------------------------------------------------------------ 选课（只读）
+fn course_gate(store: &Store) -> Option<Value> {
+    if crate::commerce::has_capability(store, crate::course_selection::COURSE_SELECTION_CAP) {
+        None
+    } else {
+        Some(fail("选课只对复旦学生开放（服务端没有授权本账号校内能力）"))
+    }
+}
+
+/// 学期号：参数 > 上次用的 > 为空（由调用方报错）
+fn course_semester(store: &Store, args: &Value) -> String {
+    let given = arg_str(args, "semester");
+    if !given.is_empty() {
+        return given;
+    }
+    store.setting("course_last_semester").unwrap_or_default().trim().to_string()
+}
+
+fn course_snapshot(store: &Store, args: &Value) -> Result<crate::course_selection::Snapshot, Value> {
+    let semester = course_semester(store, args);
+    if semester.is_empty() {
+        return Err(fail("还不知道是哪个学期：请先在「选课」页刷新一次，或者在参数里给 semester（例如 529）"));
+    }
+    match crate::course_selection::read_snapshot(&crate::course_selection::data_dir(), &semester) {
+        Some((snap, _kind)) => Ok(snap),
+        None => Err(fail(format!(
+            "本地还没有 {semester} 学期的班次数据：请先在「选课」页点「刷新」抓一次"
+        ))),
+    }
+}
+
+fn snapshot_note(snap: &crate::course_selection::Snapshot) -> String {
+    let stamp = snap.fetched_at.trim();
+    if stamp.is_empty() || snap.source == "seed" {
+        return "示例数据（还没有真正抓取过）".to_string();
+    }
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    if !stamp.starts_with(&today) {
+        return format!("数据抓取于 {stamp}，可能已过时（请让用户在选课页刷新）");
+    }
+    format!("数据抓取于 {stamp}")
+}
+
+const DAY_CN: [&str; 7] = ["一", "二", "三", "四", "五", "六", "日"];
+
+fn course_search(store: &Store, args: &Value) -> Value {
+    if let Some(denied) = course_gate(store) {
+        return denied;
+    }
+    let snap = match course_snapshot(store, args) {
+        Ok(snap) => snap,
+        Err(err) => return err,
+    };
+    let keyword = arg_str(args, "keyword");
+    let teacher = arg_str(args, "teacher");
+    let dept = arg_str(args, "dept");
+    let profile = args.get("profile").map(crate::course_selection::Profile::from_value);
+    let limit = args
+        .get("limit")
+        .and_then(|one| one.as_i64())
+        .unwrap_or(20)
+        .clamp(1, 100) as usize;
+    let hits: Vec<Value> = snap
+        .lessons
+        .iter()
+        .filter(|l| keyword.is_empty() || l.name.contains(&keyword) || l.code.contains(&keyword) || l.course_code.contains(&keyword))
+        .filter(|l| teacher.is_empty() || l.teachers.iter().any(|t| t.contains(&teacher)))
+        .filter(|l| dept.is_empty() || l.dept.contains(&dept))
+        .map(|l| {
+            let mut v = json!({
+                "code": l.code,
+                "name": l.name,
+                "credits": l.credits,
+                "teachers": l.teachers,
+                "dept": l.dept,
+                "exam": l.exam,
+                "roll": format!("{}/{}", l.std_count.map(|n| n.to_string()).unwrap_or_default(),
+                                l.limit_count.map(|n| n.to_string()).unwrap_or_default()),
+                "time": l.blocks.iter().map(|b| {
+                    let day = DAY_CN.get((b.weekday as usize).saturating_sub(1)).copied().unwrap_or("?");
+                    format!("周{day} {}-{}节", b.start_unit, b.end_unit)
+                }).collect::<Vec<_>>(),
+                "sel": l.sel,
+            });
+            if let Some(profile) = &profile {
+                let verdict = crate::course_selection::check_lesson_for_route(
+                    l, profile, crate::course_selection::route_for(l).kind);
+                v["level"] = json!(verdict.level);
+            }
+            v
+        })
+        .collect();
+    let total = hits.len();
+    let shown: Vec<Value> = hits.into_iter().take(limit).collect();
+    let summary = format!(
+        "{} 学期找到 {total} 个班次（显示前 {} 个；{}）",
+        snap.semester,
+        shown.len(),
+        snapshot_note(&snap)
+    );
+    with_items(summary, json!(shown))
+}
+
+fn codes_arg(args: &Value) -> Vec<String> {
+    arg_str(args, "codes")
+        .split([',', '，', ' ', ';'])
+        .map(|one| one.trim().to_string())
+        .filter(|one| !one.is_empty())
+        .collect()
+}
+
+fn course_check(store: &Store, args: &Value) -> Value {
+    if let Some(denied) = course_gate(store) {
+        return denied;
+    }
+    let snap = match course_snapshot(store, args) {
+        Ok(snap) => snap,
+        Err(err) => return err,
+    };
+    let profile = args
+        .get("profile")
+        .map(crate::course_selection::Profile::from_value)
+        .unwrap_or_default();
+    let codes = codes_arg(args);
+    if codes.is_empty() {
+        return fail("没有给课序号（codes）");
+    }
+    let out = crate::course_selection::check_with(
+        store, &crate::course_selection::data_dir(), &snap.semester, &profile.to_value(), &codes);
+    let summary = out["items"]
+        .as_array()
+        .map(|items| {
+            items
+                .iter()
+                .map(|item| {
+                    let level = item["level"].as_str().unwrap_or("");
+                    let label = match level { "ok" => "能选", "no" => "不能选", _ => "可能能选" };
+                    format!("{}：{label}", item["code"].as_str().unwrap_or(""))
+                })
+                .collect::<Vec<_>>()
+                .join("；")
+        })
+        .unwrap_or_default();
+    with_items(summary, out["items"].clone())
+}
+
+fn course_plan(store: &Store, args: &Value) -> Value {
+    if let Some(denied) = course_gate(store) {
+        return denied;
+    }
+    let snap = match course_snapshot(store, args) {
+        Ok(snap) => snap,
+        Err(err) => return err,
+    };
+    let profile = args.get("profile").cloned().unwrap_or_else(|| json!({}));
+    let wanted = args.get("wanted").cloned().unwrap_or_else(|| json!([]));
+    let prefs = json!({
+        "avoid_morning": args.get("avoid_morning").cloned().unwrap_or(json!(false)),
+        "minimize_gaps": args.get("minimize_gaps").cloned().unwrap_or(json!(false)),
+        "max_results": args.get("max_results").cloned().unwrap_or(json!(5)),
+    });
+    let out = crate::course_selection::plan_with(
+        store,
+        &crate::course_selection::data_dir(),
+        &snap.semester,
+        &profile,
+        &wanted,
+        &json!([]),
+        &prefs,
+    );
+    let plans = out["plans"].as_array().cloned().unwrap_or_default();
+    if plans.is_empty() {
+        let why = out["reasons"]
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .filter_map(|r| {
+                        Some(format!("{}：{}", r["courseCode"].as_str()?, r["reason"].as_str()?))
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        let hint = if why.is_empty() {
+            "必选课没有可选班次，或指定老师和已有时间冲突".to_string()
+        } else {
+            why.join("；")
+        };
+        return fail(format!("排不出无冲突的方案。{hint}（{}）", snapshot_note(&snap)));
+    }
+    let summary = plans
+        .iter()
+        .enumerate()
+        .map(|(index, plan)| {
+            let missing = plan["missing"].as_array().map(|m| m.len()).unwrap_or(0);
+            format!(
+                "方案 {}：{} 冲突 · {} 早八 · {} 空档{}",
+                ('A' as u8 + index as u8) as char,
+                plan["conflicts"],
+                plan["morning"],
+                plan["gaps"],
+                if missing > 0 { format!(" · 缺 {missing} 门") } else { String::new() }
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("；");
+    with_items(format!("{summary}（{}）", snapshot_note(&snap)), json!(plans))
+}
+
 // ------------------------------------------------------------------ 测试
 // ---------------------------------------------------------------- Agent 沙箱
 
@@ -1489,8 +1753,8 @@ mod tests {
     fn catalog_has_all_41_tools() {
         let all = catalog();
         println!("工具数：{}", all.len());
-        // 旧版 41 个 + 本版新增的 4 个 Agent 沙箱工具 + 1 个通讯录工具
-        assert_eq!(all.len(), 46, "工具数量 = 旧版 41 + 沙箱 4 + 通讯录 1");
+        // 旧版 41 个 + 本版新增的 4 个 Agent 沙箱工具 + 1 个通讯录工具 + 3 个选课工具（2026-12-01）
+        assert_eq!(all.len(), 49, "工具数量 = 旧版 41 + 沙箱 4 + 通讯录 1 + 选课 3");
         for name in [
             "schedule_list",
             "web_search",
@@ -1503,6 +1767,114 @@ mod tests {
         ] {
             assert!(all.iter().any(|one| one["name"] == name), "缺工具 {name}");
         }
+    }
+
+    #[test]
+    fn course_tools_hidden_without_capability() {
+        let dir = std::env::temp_dir().join(format!("danlume-aitools-course-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = Store::open_at(&dir.join("lumina.db")).unwrap();
+        let names = |defs: Vec<Value>| {
+            defs.iter()
+                .filter_map(|d| d["function"]["name"].as_str().map(String::from))
+                .collect::<Vec<_>>()
+        };
+        let defs = definitions(&store);
+        assert!(!names(defs).iter().any(|n| COURSE_TOOLS.contains(&n.as_str())));
+        // 登录 + 有课程能力 → 三个工具都下发
+        crate::account::test_login_token(&store);
+        store.set_setting("server_capabilities", crate::course_selection::COURSE_SELECTION_CAP).unwrap();
+        let defs = definitions(&store);
+        let offered = names(defs);
+        for name in COURSE_TOOLS {
+            assert!(offered.contains(&name.to_string()), "缺 {name}");
+        }
+        // 目录里始终保留（设置页要显示「需复旦账号」）
+        assert!(catalog().iter().any(|one| one["name"] == "course_search"));
+        assert!(catalog().iter().any(|one| one["name"] == "course_plan"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn course_tool_dispatch_is_denied_without_capability() {
+        let dir = std::env::temp_dir().join(format!("danlume-aitools-course-deny-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = Store::open_at(&dir.join("lumina.db")).unwrap();
+        let out = dispatch(&store, "course_check", &json!({"profile": {}, "codes": "A.01"}));
+        assert_eq!(out["ok"], json!(false));
+        assert!(out["summary"].as_str().unwrap().contains("复旦"));
+        // 登录了但服务端没给能力 → 一样拒绝
+        crate::account::test_login_token(&store);
+        let out = dispatch(&store, "course_search", &json!({}));
+        assert_eq!(out["ok"], json!(false));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn course_tool_summaries_use_chinese_days_and_warn_on_stale() {
+        // 旧快照（不是今天抓的）要在摘要里说「可能已过时」
+        let old = crate::course_selection::Snapshot {
+            semester: "529".into(),
+            fetched_at: "2026-11-26 10:00:00".into(),
+            source: "live".into(),
+            ..crate::course_selection::seed_snapshot()
+        };
+        let note = snapshot_note(&old);
+        assert!(note.contains("2026-11-26") && note.contains("过时"), "{note}");
+        let fresh = crate::course_selection::Snapshot {
+            fetched_at: format!("{} 09:00:00", chrono::Local::now().format("%Y-%m-%d")),
+            ..old.clone()
+        };
+        assert!(!snapshot_note(&fresh).contains("过时"));
+        // 摘要里的星期用中文（周几不出现「周1」这种写法）
+        let l = crate::course_selection::Lesson {
+            code: "A.01".into(),
+            course_code: "A".into(),
+            blocks: vec![crate::course_selection::Block { weeks: vec![1], weekday: 3, start_unit: 3, end_unit: 5, room: String::new() }],
+            ..Default::default()
+        };
+        let v = l.to_value();
+        let day = DAY_CN.get((l.blocks[0].weekday as usize) - 1).copied().unwrap_or("?");
+        assert_eq!(day, "三");
+        assert_eq!(v["blocks"][0]["weekday"], json!(3));
+    }
+
+    #[test]
+    fn course_tools_answer_from_seed_when_capable() {
+        let dir = std::env::temp_dir().join(format!("danlume-aitools-course-seed-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = Store::open_at(&dir.join("lumina.db")).unwrap();
+        crate::account::test_login_token(&store);
+        store.set_setting("server_capabilities", crate::course_selection::COURSE_SELECTION_CAP).unwrap();
+        store.set_setting("course_last_semester", "529").unwrap();
+        let found = dispatch(&store, "course_search", &json!({"keyword": "微积分", "limit": 5}));
+        assert_eq!(found["ok"], json!(true), "{found}");
+        assert!(found["items"].as_array().unwrap().len() <= 5);
+        assert!(found["summary"].as_str().unwrap().contains("示例数据"), "要告诉模型数据来源");
+        let checked = dispatch(
+            &store,
+            "course_check",
+            &json!({"profile": {"grade": "2026", "dept": "计算与智能创新学院", "major": "人工智能"},
+                    "codes": "MATH10027.14,MATH10027.02"}),
+        );
+        assert_eq!(checked["ok"], json!(true), "{checked}");
+        assert!(checked["summary"].as_str().unwrap().contains("MATH10027.14：能选"), "{checked}");
+        let planned = dispatch(
+            &store,
+            "course_plan",
+            &json!({"profile": {"grade": "2026", "dept": "计算与智能创新学院", "major": "人工智能"},
+                    "wanted": [{"course_code": "MATH10027"}, {"course_code": "PHYS10002"}],
+                    "max_results": 3}),
+        );
+        assert_eq!(planned["ok"], json!(true), "{planned}");
+        // 没学期也没上次 → 明确提示去刷新
+        store.set_setting("course_last_semester", "").unwrap();
+        let none = dispatch(&store, "course_search", &json!({}));
+        assert_eq!(none["ok"], json!(false));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

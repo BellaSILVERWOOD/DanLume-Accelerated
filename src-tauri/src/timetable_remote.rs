@@ -12,6 +12,10 @@ use crate::store::Store;
 use crate::uis;
 
 pub const COURSE_TABLE: &str = "https://fdjwgl.fudan.edu.cn/student/for-std/course-table";
+/// 全量班次查询页（选课模块用来抓整个学期的所有教学班）
+pub const LESSON_SEARCH: &str = "https://fdjwgl.fudan.edu.cn/student/for-all/lesson-search";
+/// 全量班次接口：`{sem}` 替换成学期号。必须用 GET（POST 会 500），一次要全量（queryPage__=1,3000）
+pub const LESSON_SEARCH_API: &str = "https://fdjwgl.fudan.edu.cn/student/for-all/lesson-search/semester/{sem}/search/{sem}?semesterId={sem}&queryPage__=1,3000";
 pub const PRINT_DATA: &str =
     "https://fdjwgl.fudan.edu.cn/student/for-std/course-table/semester/{sem}/print-data";
 

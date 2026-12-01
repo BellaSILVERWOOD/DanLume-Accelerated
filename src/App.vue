@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import TitleBar from "./layout/TitleBar.vue";
 import SideNav, { type PageKey } from "./layout/SideNav.vue";
 import RightDock from "./layout/RightDock.vue";
+import BottomBar from "./layout/BottomBar.vue";
 import DashboardPage from "./pages/DashboardPage.vue";
 import CalendarPage from "./pages/CalendarPage.vue";
 import SettingsPage from "./pages/SettingsPage.vue";
@@ -12,6 +13,7 @@ import MailPage from "./pages/MailPage.vue";
 import HomeworkPage from "./pages/HomeworkPage.vue";
 import RoomPage from "./pages/RoomPage.vue";
 import EhallPage from "./pages/EhallPage.vue";
+import CoursePage from "./pages/CoursePage.vue";
 import LitPage from "./pages/LitPage.vue";
 import LatexPage from "./pages/LatexPage.vue";
 import StudentWorkPage from "./pages/StudentWorkPage.vue";
@@ -25,11 +27,11 @@ import FirstRunGate from "./components/FirstRunGate.vue";
 import DocsPage from "./pages/DocsPage.vue";
 import Placeholder from "./pages/Placeholder.vue";
 import { apply as applyTheme, loadFromSettings } from "./theme";
-import { isTouch, isIPad } from "./lib/platform";
+import { isTouch, isIPad, isPhone } from "./lib/platform";
 import { panelFullscreen, setPanelFullscreen } from "./layout/fullscreen";
 import { pendingMascot } from "./lib/mascotBus";
 import { pendingAiPrompt, pendingPage } from "./lib/appBus";
-import { accountState, bootInfo, eventsOn, focusStart, focusStatus, focusStop, mailAccountState, mascotOpen, onMascotSend, settingsAll, settingsSave, upcomingEvents, type UpcomingItem } from "./api";
+import { accountRefreshIdentity, accountState, bootInfo, courseCapability, eventsOn, focusStart, focusStatus, focusStop, mailAccountState, mascotOpen, onMascotSend, settingsAll, settingsSave, upcomingEvents, type UpcomingItem } from "./api";
 
 /**
  * 看板娘悬浮球：它跑在独立的置顶小窗里（label = `mascot`）。
@@ -78,10 +80,12 @@ onMounted(async () => {
   } catch {
     /* 浏览器预览里没有事件系统 */
   }
+  window.addEventListener("focus", onWindowFocus);
 });
 onUnmounted(() => {
   unlistenMascotSend?.();
   unlistenMascotSend = null;
+  window.removeEventListener("focus", onWindowFocus);
 });
 
 onMounted(async () => {
@@ -103,10 +107,44 @@ onMounted(async () => {
   } catch {
     needAccount.value = true; // 读不到本机状态也按「没账号」处理，交给门里判断
   }
+  await refreshCourseFlag();
 });
+// 选课：服务端下发 course_selection 能力（复旦账号）才显示这一项。
+// 先看一眼本机存的（不联网，启动不卡），再联网确认一次 /me：
+// 账号被封 / 服务端从 schools_official 去掉 fudan 时，选课页和 AI 工具要及时下线。
+async function refreshCourseFlag() {
+  try {
+    const cap = await courseCapability();
+    courseEnabled.value = Boolean(cap.enabled);
+  } catch {
+    courseEnabled.value = false;
+  }
+  if (!courseEnabled.value) return;
+  try {
+    await accountRefreshIdentity();
+  } catch {
+    return; // 离线就先按本机记的来
+  }
+  try {
+    const cap = await courseCapability();
+    courseEnabled.value = Boolean(cap.enabled);
+  } catch {
+    courseEnabled.value = false;
+  }
+}
+// 窗口重新回到前台时再确认一次（封号 / 撤授权可能发生在后台）
+function onWindowFocus() {
+  if (isMascotWindow.value) return;
+  void refreshCourseFlag();
+}
 
 
 const current = ref<PageKey>("dashboard");
+// 选课能力（服务端下发 course_selection 才为 true）：左导航显隐 + 停在该页时被撤掉就回仪表板
+const courseEnabled = ref(false);
+watch(courseEnabled, (on) => {
+  if (!on && current.value === "course") current.value = "dashboard";
+});
 
 // 别处（作业提醒卡片等）想让界面切到某一页时，走这条信箱
 watch(pendingPage, (value) => {
@@ -567,7 +605,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
 </script>
 
 <template>
-  <div class="shell" :class="{ 'panel-full': panelFull, 'is-touch': isTouch, 'is-ipad': isIPad, 'nav-open': navOpen }">
+  <div class="shell" :class="{ 'panel-full': panelFull, 'is-touch': isTouch, 'is-ipad': isIPad, 'is-phone': isPhone, 'nav-open': navOpen }">
     <!-- 首次使用：先注册 / 登录服务器账号（注册完才放行） -->
     <FirstRunGate v-if="needAccount" @done="needAccount = false" />
     <TitleBar
@@ -588,6 +626,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
         :dock-tab="dockTab"
         :dock-visible="dockVisible"
         :middle-visible="middleVisible"
+        :course-enabled="courseEnabled"
         :today="today"
         @navigate="navigate"
         @ai="openAi"
@@ -629,6 +668,9 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
         </div>
         <div v-else-if="current === 'classroom'" class="page-scroll room-scroll">
           <RoomPage />
+        </div>
+        <div v-else-if="current === 'course'" class="page-scroll course-scroll">
+          <CoursePage />
         </div>
         <div v-else-if="current === 'lit'" class="page-scroll lit-scroll">
           <LitPage />
@@ -719,6 +761,16 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
     <AssignmentToast />
     <!-- 盯邮箱抽出的候选待办（J2-6） -->
     <MailWatchToast />
+    <!-- iPhone 底部标签栏：只有手机尺寸的设备显示，「更多」打开左侧抽屉 -->
+    <BottomBar
+      v-if="isPhone && !panelFull"
+      :current="current"
+      :dock-tab="dockTab"
+      :dock-visible="dockVisible"
+      @navigate="navigate"
+      @ai="openAi"
+      @more="toggleNav"
+    />
   </div>
 </template>
 
@@ -737,6 +789,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
 .mailbox-scroll,
 .homework-scroll,
 .room-scroll,
+.course-scroll,
 .ehall-scroll,
 .lit-scroll,
 .latex-scroll {
@@ -750,6 +803,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
 .mailbox-scroll > :deep(*),
 .homework-scroll > :deep(*),
 .room-scroll > :deep(*),
+.course-scroll > :deep(*),
 .ehall-scroll > :deep(*),
 .lit-scroll > :deep(*),
 .latex-scroll > :deep(*) {
@@ -881,6 +935,16 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
   inset: 0;
   z-index: 89;
   background: rgba(0, 0, 0, 0.34);
+}
+
+/* iPhone：整窗改成「标题栏 / 内容 / 底部标签栏」竖排，内容区吃掉剩余高度 */
+.shell.is-phone {
+  display: flex;
+  flex-direction: column;
+}
+.shell.is-phone .workspace {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* 专注计时胶囊：固定在右上角（用户 2026-11-15：以前这里完全没样式，等于看不见） */

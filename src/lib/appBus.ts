@@ -7,6 +7,31 @@
 // App.vue 监听 `pendingPage` 切页；HomeworkPage 挂载/刷新时取走 `pendingEmbedUrl`。
 import { ref } from "vue";
 
+/** 主页面 key（左导航的一页；"ai" 不是页面，是右栏停在 AI 标签） */
+export type PageKey =
+  | "dashboard"
+  | "calendar"
+  | "mail"
+  | "notices"
+  | "memos"
+  | "homework"
+  | "ehall"
+  | "classroom"
+  | "course"
+  | "docs"
+  | "lit"
+  | "latex"
+  | "student"
+  | "settings";
+
+/** 左导航 / 底部标签栏共用的一项 */
+export interface NavItem {
+  key: PageKey | "ai";
+  label: string;
+  glyph: string;
+  desktopOnly?: boolean;
+}
+
 /** 请求切到哪一页（消费后置空）；类型跟着左导航走，别在这里抄一份 */
 export const pendingPage = ref<string | null>(null);
 /** 请求用内置浏览器打开哪个地址（消费后置空） */

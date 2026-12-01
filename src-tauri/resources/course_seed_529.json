@@ -1,0 +1,8265 @@
+{
+  "fetched_at": "",
+  "lessons": [
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ]
+        },
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16
+          ]
+        }
+      ],
+      "code": "AIE310006.01",
+      "courseCode": "AIE310006",
+      "credits": 2.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1057186",
+      "limitCount": 95,
+      "name": "人工智能的编程基础",
+      "sel": "适用业务类型：本研融通 院系包含：计算与智能创新学院 适用业务类型：本研融通 院系包含：相辉学堂 适用业务类型：本研融通 年级包含：2026 专业包含：人工智能,人工智能(计算与智能领军人才班),人工智能(计算与智能领军人才班)(香农计划)",
+      "stdCount": 7,
+      "teachers": [
+        "周雅倩"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 10,
+          "room": "",
+          "startUnit": 9,
+          "weekday": 4,
+          "weeks": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ]
+        },
+        {
+          "endUnit": 10,
+          "room": "",
+          "startUnit": 9,
+          "weekday": 4,
+          "weeks": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16
+          ]
+        }
+      ],
+      "code": "AIE310006.02",
+      "courseCode": "AIE310006",
+      "credits": 2.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1057187",
+      "limitCount": 95,
+      "name": "人工智能的编程基础",
+      "sel": "适用业务类型：本研融通 院系包含：计算与智能创新学院 适用业务类型：本研融通 年级包含：2026 专业包含：人工智能,人工智能(计算与智能领军人才班),人工智能(计算与智能领军人才班)(香农计划) 适用业务类型：本研融通 院系包含：相辉学堂",
+      "stdCount": 18,
+      "teachers": [
+        "戈维峰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "AIE310006.03",
+      "courseCode": "AIE310006",
+      "credits": 2.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1057188",
+      "limitCount": 88,
+      "name": "人工智能的编程基础",
+      "sel": "适用业务类型：本研融通 培养类型包含：双学士学位 适用业务类型：本研融通 专业包含：大气科学,物理学(地球物理方向)(强基计划)",
+      "stdCount": 7,
+      "teachers": [
+        "赵瑞玮"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "AIE310006.04",
+      "courseCode": "AIE310006",
+      "credits": 2.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1057189",
+      "limitCount": 96,
+      "name": "人工智能的编程基础",
+      "sel": "适用业务类型：本研融通 培养类型包含：双学士学位",
+      "stdCount": 2,
+      "teachers": [
+        "李智鑫"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "code": "AIE310006.05",
+      "courseCode": "AIE310006",
+      "credits": 2.0,
+      "dept": "大数据学院",
+      "exam": "闭卷",
+      "lessonId": "1059150",
+      "limitCount": 140,
+      "name": "人工智能的编程基础",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：大数据学院 专业包含：数据科学与大数据技术,数据科学与大数据技术(数字孪生)",
+      "stdCount": 21,
+      "teachers": [
+        "付彦伟"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "AIE310006.06",
+      "courseCode": "AIE310006",
+      "credits": 2.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1061250",
+      "limitCount": 10,
+      "name": "人工智能的编程基础",
+      "sel": "适用业务类型：本研融通 培养类型包含：双学士学位",
+      "stdCount": 1,
+      "teachers": [
+        "赵瑞玮"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 13,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "endUnit": 13,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "AIE631001.01",
+      "courseCode": "AIE631001",
+      "credits": null,
+      "dept": "计算与智能创新学院",
+      "exam": "论文",
+      "lessonId": "1059015",
+      "limitCount": 135,
+      "name": "人工智能三论",
+      "sel": "适用业务类型：本研融通 年级包含：2026 专业包含：人工智能 适用业务类型：本研融通 院系包含：计算与智能创新学院 适用业务类型：本研融通 院系包含：相辉学堂",
+      "stdCount": 28,
+      "teachers": [
+        "张帆",
+        "陈平"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.01",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060325",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 19,
+      "teachers": [
+        "刘华初"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.02",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060326",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 96,
+      "teachers": [
+        "刘华初"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.03",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060328",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 53,
+      "teachers": [
+        "刘学礼"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.04",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060329",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 9,
+      "teachers": [
+        "夏巍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.05",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060330",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 22,
+      "teachers": [
+        "夏巍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.06",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060331",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 10,
+      "teachers": [
+        "张东辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.07",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060332",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 5,
+      "teachers": [
+        "张东辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.08",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060333",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 5,
+      "teachers": [
+        "张东辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.09",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060334",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 13,
+      "teachers": [
+        "徐伟轩"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.10",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060335",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 7,
+      "teachers": [
+        "徐伟轩"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.11",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060336",
+      "limitCount": 85,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 23,
+      "teachers": [
+        "刘少明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.12",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060337",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 55,
+      "teachers": [
+        "刘少明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.13",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060338",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 35,
+      "teachers": [
+        "李威利"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.14",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060339",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "李威利"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.15",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060340",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "李威利"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.16",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060341",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 5,
+      "teachers": [
+        "李健"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.17",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060342",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 14,
+      "teachers": [
+        "李健"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.18",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060343",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 4,
+      "teachers": [
+        "李健"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.19",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060344",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 6,
+      "teachers": [
+        "李爱龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.20",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060345",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 6,
+      "teachers": [
+        "李爱龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.21",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060346",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "李爱龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.22",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060347",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 33,
+      "teachers": [
+        "林青"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.23",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060348",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 7,
+      "teachers": [
+        "林青"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 10,
+          "room": "",
+          "startUnit": 9,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.24",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060349",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 26,
+      "teachers": [
+        "陆心宇"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.25",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060350",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "陆心宇"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.26",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060351",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 10,
+      "teachers": [
+        "韩欲立"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.27",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060352",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 15,
+      "teachers": [
+        "韩欲立"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.28",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060354",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 3,
+      "teachers": [
+        "高建昆"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.29",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060355",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "高建昆"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.30",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060356",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "高建昆"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.31",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060357",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "彭召昌"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.32",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060358",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "彭召昌"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.33",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060359",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "吴海江"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.34",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060360",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "吴海江"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.35",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060361",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 3,
+      "teachers": [
+        "包炜杰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.36",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060362",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 3,
+      "teachers": [
+        "包炜杰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.37",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060363",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 6,
+      "teachers": [
+        "马拥军"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.38",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060364",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 11,
+      "teachers": [
+        "马拥军"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.39",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060365",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 2,
+      "teachers": [
+        "李牧今"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.40",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060366",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "李牧今"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.41",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060367",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 6,
+      "teachers": [
+        "谌中和"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10001.42",
+      "courseCode": "GEIP10001",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1060368",
+      "limitCount": 95,
+      "name": "马克思主义基本原理",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 2,
+      "teachers": [
+        "谌中和"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.01",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061151",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 93,
+      "teachers": [
+        "高国希"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.02",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061152",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 40,
+      "teachers": [
+        "高国希"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.03",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "半开卷",
+      "lessonId": "1061153",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 16,
+      "teachers": [
+        "董雅华"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.04",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "半开卷",
+      "lessonId": "1061154",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 40,
+      "teachers": [
+        "董雅华"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.05",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061155",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 21,
+      "teachers": [
+        "叶方兴"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.06",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061156",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 13,
+      "teachers": [
+        "叶方兴"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.07",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061157",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 16,
+      "teachers": [
+        "叶方兴"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.08",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061158",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 19,
+      "teachers": [
+        "叶方兴"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.09",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061159",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 8,
+      "teachers": [
+        "叶方兴"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.10",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061160",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 11,
+      "teachers": [
+        "唐明燕"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.11",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061161",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 19,
+      "teachers": [
+        "唐明燕"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.12",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061162",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 17,
+      "teachers": [
+        "唐明燕"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.13",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061163",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "唐明燕"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.14",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061164",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 6,
+      "teachers": [
+        "张晓燕"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.15",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061165",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 11,
+      "teachers": [
+        "张晓燕"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.16",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061166",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "曹金龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.17",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061167",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 2,
+      "teachers": [
+        "曹金龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.18",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061168",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 13,
+      "teachers": [
+        "曹金龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.19",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061169",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 6,
+      "teachers": [
+        "曹金龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.20",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061170",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 3,
+      "teachers": [
+        "曹金龙"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.21",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061171",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 19,
+      "teachers": [
+        "李凌"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.22",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061172",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 7,
+      "teachers": [
+        "李凌"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.23",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061173",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 7,
+      "teachers": [
+        "李凌"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.24",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061174",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "李凌"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.25",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061175",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "崔涵冰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.26",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061176",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 2,
+      "teachers": [
+        "崔涵冰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.27",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061177",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "崔涵冰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.28",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061178",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "崔涵冰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.29",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061179",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 5,
+      "teachers": [
+        "崔涵冰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.30",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061180",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 4,
+      "teachers": [
+        "崔涵冰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.31",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061181",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 3,
+      "teachers": [
+        "胡志辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.32",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061182",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 7,
+      "teachers": [
+        "胡志辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.33",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061183",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 4,
+      "teachers": [
+        "胡志辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.34",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061184",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "胡志辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.35",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061185",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 3,
+      "teachers": [
+        "胡志辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.36",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061186",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 8,
+      "teachers": [
+        "胡志辉"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 4,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.37",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061187",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "李牧今"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.38",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061188",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "吴新文"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.39",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061189",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 1,
+      "teachers": [
+        "周双丽"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.40",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061190",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 4,
+      "teachers": [
+        "黄芳"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 1,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      ],
+      "code": "GEIP10003.41",
+      "courseCode": "GEIP10003",
+      "credits": null,
+      "dept": "马克思主义学院",
+      "exam": "开卷",
+      "lessonId": "1061191",
+      "limitCount": 95,
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "sel": "适用业务类型：本研融通 年级包含：2026",
+      "stdCount": 0,
+      "teachers": [
+        "陈洁",
+        "黄子寒"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.01",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056558",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 52,
+      "teachers": [
+        "童效平",
+        "张明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 1,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.02",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056559",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 31,
+      "teachers": [
+        "童效平",
+        "张明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 1,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.03",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056560",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 104,
+      "teachers": [
+        "杨俊",
+        "童效平"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.04",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056561",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 14,
+      "teachers": [
+        "童效平",
+        "杨俊"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 2,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.05",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056562",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 17,
+      "teachers": [
+        "童效平",
+        "杨俊"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 2,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.06",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056563",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 24,
+      "teachers": [
+        "费志杰",
+        "童效平"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.07",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056564",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 13,
+      "teachers": [
+        "范科琪",
+        "陈莹莹"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 3,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.08",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056565",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 4,
+      "teachers": [
+        "朱雅琳",
+        "张明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 3,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.09",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056566",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 17,
+      "teachers": [
+        "张明",
+        "童效平"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 4,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.10",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056567",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 5,
+      "teachers": [
+        "邱国",
+        "费志杰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.11",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056568",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 15,
+      "teachers": [
+        "邱国",
+        "费志杰"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.12",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056569",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 10,
+      "teachers": [
+        "费志杰",
+        "邱国"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 4,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.13",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056570",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 11,
+      "teachers": [
+        "费志杰",
+        "邱国"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 12,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 4,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.14",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056571",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 12,
+      "teachers": [
+        "华碧青",
+        "邱国"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.15",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056572",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 1,
+      "teachers": [
+        "童效平",
+        "张明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.16",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056573",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 14,
+      "teachers": [
+        "童效平",
+        "张明"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.17",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056574",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 12,
+      "teachers": [
+        "华碧青",
+        "童效平"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "endUnit": 9,
+          "room": "",
+          "startUnit": 8,
+          "weekday": 5,
+          "weeks": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEND10001.18",
+      "courseCode": "GEND10001",
+      "credits": 2.0,
+      "dept": "军事理论教研室",
+      "exam": "开卷",
+      "lessonId": "1056575",
+      "limitCount": 115,
+      "name": "军事理论",
+      "sel": "适用业务类型：本研融通 学生类别包含：普通本科生 是否学历生包含：学历生",
+      "stdCount": 8,
+      "teachers": [
+        "华碧青",
+        "童效平"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.01",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057585",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 26,
+      "teachers": [
+        "刘君"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.02",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057586",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 29,
+      "teachers": [
+        "丁毅"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.03",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057587",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 23,
+      "teachers": [
+        "丁毅"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.04",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057588",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "刘挺"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.05",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057589",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 26,
+      "teachers": [
+        "刘挺"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.06",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057590",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 27,
+      "teachers": [
+        "刘挺"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.07",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057591",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 24,
+      "teachers": [
+        "刘挺"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.08",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057592",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 25,
+      "teachers": [
+        "盛珍珍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.09",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057593",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 27,
+      "teachers": [
+        "盛珍珍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.10",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057594",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "盛珍珍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.11",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057595",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "盛珍珍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.12",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057596",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 29,
+      "teachers": [
+        "郝霖霖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.13",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057597",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 34,
+      "teachers": [
+        "郝霖霖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.14",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057598",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 27,
+      "teachers": [
+        "郝霖霖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.15",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057599",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 29,
+      "teachers": [
+        "郝霖霖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.16",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057600",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 29,
+      "teachers": [
+        "郝霖霖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.17",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057601",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.18",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057602",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.19",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057603",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 28,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.20",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057604",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 26,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.21",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057605",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.22",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057606",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.23",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057607",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 27,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.24",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057608",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 28,
+      "teachers": [
+        "蒋亦颖"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.25",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057609",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 32,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.26",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057610",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 30,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.27",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057611",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 31,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.28",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057612",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 27,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.29",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057613",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.30",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057614",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 29,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.31",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057615",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 29,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10024.32",
+      "courseCode": "GEPE10024",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057616",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 25,
+      "teachers": [
+        "李先梓"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.01",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057691",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 41,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.02",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057692",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 36,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.03",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057693",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 36,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.04",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057694",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 30,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.05",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057695",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 29,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.06",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057696",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 43,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.07",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057697",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 35,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.08",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057698",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 50,
+      "teachers": [
+        "卢婧雯"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.09",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057699",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 31,
+      "teachers": [
+        "傅海清"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.10",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057700",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 28,
+      "teachers": [
+        "傅海清"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.11",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057701",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 26,
+      "teachers": [
+        "傅海清"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10030.12",
+      "courseCode": "GEPE10030",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057702",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 31,
+      "teachers": [
+        "傅海清"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.01",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057684",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "孙自俭"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.02",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057685",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "孙自俭"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.03",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057686",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "孙自俭"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.04",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057687",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：男 年级包含：2025",
+      "stdCount": 27,
+      "teachers": [
+        "孙自俭"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.05",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057688",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 27,
+      "teachers": [
+        "王若琦"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.06",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057689",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2026",
+      "stdCount": 28,
+      "teachers": [
+        "王若琦"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 7,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "GEPE10080.07",
+      "courseCode": "GEPE10080",
+      "credits": null,
+      "dept": "体育教学部",
+      "exam": "其他",
+      "lessonId": "1057690",
+      "limitCount": 28,
+      "name": "体育（二）",
+      "sel": "适用业务类型：本研融通 性别包含：女 年级包含：2025",
+      "stdCount": 26,
+      "teachers": [
+        "王若琦"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.01",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1055604",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：智能材料与未来能源创新学院,法学院,经济学院",
+      "stdCount": 15,
+      "teachers": [
+        "蔡圆"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 3,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 13,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.02",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "经济学院",
+      "exam": "闭卷",
+      "lessonId": "1057443",
+      "limitCount": 48,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2026 学生类别包含：留学生 院系包含：经济学院 专业包含：经济学(国际项目) 是否学历生包含：学历生 适用业务类型：研究生 学生类别包含：留学生 学历层次包含：硕士 院系包含：经济学院 是否学历生包含：学历生",
+      "stdCount": 31,
+      "teachers": [
+        "吴鹏"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.03",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058849",
+      "limitCount": 100,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：智能材料与未来能源创新学院,法学院,生物医学工程与技术创新学院,经济学院",
+      "stdCount": 5,
+      "teachers": [
+        "刘旭胜"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.04",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058850",
+      "limitCount": 200,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：智能材料与未来能源创新学院,法学院,生物医学工程与技术创新学院,经济学院",
+      "stdCount": 52,
+      "teachers": [
+        "曲鹏"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.05",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058851",
+      "limitCount": 200,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：物理学系,生物技术学院",
+      "stdCount": 26,
+      "teachers": [
+        "刘进"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.06",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058852",
+      "limitCount": 100,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：外国语言文学学院,大气与海洋科学系,核科学与技术系,环境科学与工程系",
+      "stdCount": 7,
+      "teachers": [
+        "程晋"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.07",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058879",
+      "limitCount": 200,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：外国语言文学学院,大气与海洋科学系,核科学与技术系,环境科学与工程系,生物医学工程与技术创新学院",
+      "stdCount": 55,
+      "teachers": [
+        "翟剑"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.08",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058880",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：中国语言文学系,公共卫生学院,化学系,口腔医学院,哲学学院,国际金融学院,文物与博物馆学系,新闻学院,智能机器人与先进制造创新学院,未来信息创新学院,生命科学学院,社会发展与公共政策学院,药学院,集成电路与微纳电子创新学院,高分子科学系",
+      "stdCount": 21,
+      "teachers": [
+        "谢纳庆"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.09",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058883",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：中国语言文学系,公共卫生学院,化学系,口腔医学院,哲学学院,国际金融学院,文物与博物馆学系,新闻学院,智能机器人与先进制造创新学院,未来信息创新学院,生命科学学院,社会发展与公共政策学院,药学院,集成电路与微纳电子创新学院,高分子科学系",
+      "stdCount": 14,
+      "teachers": [
+        "张思汇"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.10",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058884",
+      "limitCount": 200,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：中国语言文学系,公共卫生学院,化学系,口腔医学院,哲学学院,国际金融学院,文物与博物馆学系,新闻学院,智能机器人与先进制造创新学院,未来信息创新学院,生命科学学院,社会发展与公共政策学院,药学院,集成电路与微纳电子创新学院,高分子科学系",
+      "stdCount": 69,
+      "teachers": [
+        "王利彬"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.11",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058885",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2025,2026 院系包含：中国语言文学系,公共卫生学院,化学系,口腔医学院,哲学学院,国际金融学院,文物与博物馆学系,新闻学院,智能机器人与先进制造创新学院,未来信息创新学院,生命科学学院,社会发展与公共政策学院,药学院,集成电路与微纳电子创新学院,高分子科学系",
+      "stdCount": 2,
+      "teachers": [
+        "徐胜芝"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 13,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 13,
+          "room": "",
+          "startUnit": 11,
+          "weekday": 7,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.12",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058904",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "",
+      "stdCount": 60,
+      "teachers": [
+        "谢纳庆"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.13",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "数学科学学院",
+      "exam": "闭卷",
+      "lessonId": "1058905",
+      "limitCount": 60,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 学生类别包含：留学生 适用业务类型：本研融通 年级包含：2026 学生类别包含：留学生 院系包含：大数据学院",
+      "stdCount": 10,
+      "teachers": [
+        "夏家铭"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.14",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1059012",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：计算与智能创新学院",
+      "stdCount": 27,
+      "teachers": [
+        "张巍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 3,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 5,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 5,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.15",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "计算与智能创新学院",
+      "exam": "闭卷",
+      "lessonId": "1059014",
+      "limitCount": 150,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：计算与智能创新学院",
+      "stdCount": 17,
+      "teachers": [
+        "王勇"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 8,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 1,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 8,
+          "room": "",
+          "startUnit": 6,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "MATH10027.16",
+      "courseCode": "MATH10027",
+      "credits": 6.0,
+      "dept": "国际金融学院",
+      "exam": "闭卷",
+      "lessonId": "1059503",
+      "limitCount": 60,
+      "name": "微积分AII",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：国际金融学院 适用业务类型：本研融通 院系包含：国际金融学院",
+      "stdCount": 34,
+      "teachers": [
+        "张巍"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "PHYS10002.01",
+      "courseCode": "PHYS10002",
+      "credits": 3.0,
+      "dept": "物理学系",
+      "exam": "闭卷",
+      "lessonId": "1056810",
+      "limitCount": 118,
+      "name": "普通物理B",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：大数据学院,相辉学堂,计算与智能创新学院",
+      "stdCount": 15,
+      "teachers": [
+        "徐海超"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "PHYS10002.02",
+      "courseCode": "PHYS10002",
+      "credits": 3.0,
+      "dept": "物理学系",
+      "exam": "闭卷",
+      "lessonId": "1056811",
+      "limitCount": 118,
+      "name": "普通物理B",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：大数据学院,相辉学堂,计算与智能创新学院",
+      "stdCount": 2,
+      "teachers": [
+        "石武"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "PHYS10002.03",
+      "courseCode": "PHYS10002",
+      "credits": 3.0,
+      "dept": "物理学系",
+      "exam": "闭卷",
+      "lessonId": "1056812",
+      "limitCount": 118,
+      "name": "普通物理B",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：大数据学院,相辉学堂,计算与智能创新学院",
+      "stdCount": 52,
+      "teachers": [
+        "倪刚"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "PHYS10002.04",
+      "courseCode": "PHYS10002",
+      "credits": 3.0,
+      "dept": "物理学系",
+      "exam": "闭卷",
+      "lessonId": "1056813",
+      "limitCount": 118,
+      "name": "普通物理B",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：大数据学院,相辉学堂,计算与智能创新学院",
+      "stdCount": 1,
+      "teachers": [
+        "秦佳俊"
+      ],
+      "unparsed": []
+    },
+    {
+      "blocks": [
+        {
+          "endUnit": 2,
+          "room": "",
+          "startUnit": 1,
+          "weekday": 2,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        },
+        {
+          "endUnit": 4,
+          "room": "",
+          "startUnit": 3,
+          "weekday": 4,
+          "weeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ]
+        }
+      ],
+      "code": "PHYS10002.05",
+      "courseCode": "PHYS10002",
+      "credits": 3.0,
+      "dept": "物理学系",
+      "exam": "闭卷",
+      "lessonId": "1056814",
+      "limitCount": 118,
+      "name": "普通物理B",
+      "sel": "适用业务类型：本研融通 年级包含：2026 院系包含：大数据学院,相辉学堂,计算与智能创新学院",
+      "stdCount": 6,
+      "teachers": [
+        "朱鹤元"
+      ],
+      "unparsed": []
+    }
+  ],
+  "semester": "529",
+  "source": "seed",
+  "unparsed": []
+}

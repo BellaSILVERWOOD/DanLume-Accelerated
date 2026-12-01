@@ -1,0 +1,878 @@
+/* ============================================================================
+   iOS 18 风格皮肤（2026-12-01）
+   用户要求：手机上「图标、界面和布局完全是 iOS 风格」。
+   这一版严格照 Apple Human Interface Guidelines 的 iOS 18 组件取值来写，
+   不再是「换个配色」。只挂 `html[data-platform="ios"]`（main.ts 里按 UA 设置），
+   桌面端完全没有这个属性，观感一点不变。
+
+   —— 用到的 HIG 取值（都能在 HIG / iOS 设计资源里对上号）——
+   * 触控目标 ≥ 44×44 pt                     （HIG：Buttons，「44pt 是最小点击区」）
+   * 大标题：34pt / Bold，滚动后收成 17pt / Semibold 居中
+   * 正文 17pt；脚注 13pt；说明 11pt  （Dynamic Type 表）
+   * 分组列表（Inset Grouped）：组内行高 44pt，分隔线左边缩进 16pt，
+     组间留白 35pt，组标题 13pt 大写灰字
+   * 分段控件（UISegmentedControl）：底 rgba(118,118,128,.12)，
+     选中是白色药丸 + 0 1 4 rgba(0,0,0,.12)，高 32pt，圆角 8pt
+   * 开关（UISwitch）：53×31 胶囊
+   * 导航栏 / 标签栏：半透明材质 + 0.5pt 分隔线（Liquid Glass 底色）
+   * 系统色：蓝 #007AFF/#0A84FF、绿 #34C759/#30D158、橙 #FF9500/#FF9F0A、
+     红 #FF3B30/#FF453A、灰 #8E8E93
+   * 分组背景：#F2F2F7（浅）/ #000（深）；卡片：#FFF / #1C1C1E
+   * 按压反馈：变淡到 60%，不做缩放（iOS 的 highlight 就是淡出）
+   ========================================================================== */
+
+/* 动态字号（Dynamic Type，正文基准 17pt） */
+html[data-platform="ios"] {
+  --ios-large-title: 34px;
+  --ios-headline: 17px;
+  --ios-body: 17px;
+  --ios-callout: 16px;
+  --ios-subhead: 15px;
+  --ios-footnote: 13px;
+  --ios-caption: 12px;
+  --ios-caption2: 11px;
+
+  /* 触控目标 */
+  --ios-row-h: 44px;
+  /* 列表分隔线的左侧缩进（给行内图标/文字留位） */
+  --ios-separator-inset: 16px;
+  --ios-group-gap: 35px;
+
+  --ios-press: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+html[data-platform="ios"] {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Helvetica Neue", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* iOS 的圆角：列表卡片 10pt，按钮 8pt，分段控件 8pt，大卡 12pt */
+  --radius-window: 0px;
+  --radius-card: 10px;
+  --radius-widget: 10px;
+  --radius-btn: 8px;
+  --radius-control: 8px;
+
+  --titlebar-h: 52px;
+  --sidebar-w: 0px;
+  --dock-w: 0px;
+
+  --fs-body: 17px;
+  --fs-small: 15px;
+  --fs-tiny: 13px;
+  --fs-title: 20px;
+  --fs-h1: 34px;
+  --fs-big: 48px;
+}
+
+/* 浅色：SystemGroupedBackground #F2F2F7 / SecondarySystemGroupedBackground #FFF */
+html[data-platform="ios"][data-mode="light"] {
+  --bg-grouped: #f2f2f7;
+  --bg-card: #ffffff;
+  --card: #ffffff;
+  --card-alt: #f2f2f7;
+  --card-hover: #f8f8fa;
+  --border: #d1d1d6;
+  --border-soft: #e5e5ea;
+  --text: #000000;
+  --text-soft: #3c3c43;
+  --muted: #8e8e93;
+  --faint: #c7c7cc;
+  --accent: #007aff;
+  --accent-deep: #0063d1;
+  --accent-2: #5ac8fa;
+  --warning: #ff9500;
+  --success: #34c759;
+  --danger: #ff3b30;
+  --input-bg: #ffffff;
+  --input-hover-border: #c7c7cc;
+  --sidebar-bg: #f2f2f7;
+  --window-top: #f2f2f7;
+  --window-mid: #f2f2f7;
+  --window-bottom: #f2f2f7;
+  --material-sidebar: rgba(249, 249, 249, 0.78);
+  --material-dock: rgba(249, 249, 249, 0.78);
+  --material-card: #ffffff;
+  --material-blur: saturate(1.8) blur(30px);
+  --hairline: rgba(60, 60, 67, 0.29);
+  --separator: rgba(60, 60, 67, 0.29);
+  --shadow-card: none;
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --inner-highlight: none;
+  --nav-active-bg: rgba(0, 122, 255, 0.1);
+  --nav-hover-bg: rgba(0, 0, 0, 0.04);
+  --seg-bg: rgba(118, 118, 128, 0.12);
+  --seg-thumb: #ffffff;
+}
+
+/* 深色：系统背景 #000 / #1C1C1E，SystemBlue 在深色下是 #0A84FF */
+html[data-platform="ios"][data-mode="dark"] {
+  --bg-grouped: #000000;
+  --bg-card: #1c1c1e;
+  --card: #1c1c1e;
+  --card-alt: #2c2c2e;
+  --card-hover: #232325;
+  --border: #38383a;
+  --border-soft: #2c2c2e;
+  --text: #ffffff;
+  --text-soft: #ebebf5;
+  --muted: #8e8e93;
+  --faint: #48484a;
+  --accent: #0a84ff;
+  --accent-deep: #409cff;
+  --accent-2: #64d2ff;
+  --warning: #ff9f0a;
+  --success: #30d158;
+  --danger: #ff453a;
+  --input-bg: #1c1c1e;
+  --input-hover-border: #48484a;
+  --sidebar-bg: #000000;
+  --window-top: #000000;
+  --window-mid: #000000;
+  --window-bottom: #000000;
+  --material-sidebar: rgba(28, 28, 30, 0.78);
+  --material-dock: rgba(28, 28, 30, 0.78);
+  --material-card: #1c1c1e;
+  --material-blur: saturate(1.8) blur(30px);
+  --hairline: rgba(84, 84, 88, 0.65);
+  --separator: rgba(84, 84, 88, 0.65);
+  --shadow-card: none;
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --inner-highlight: none;
+  --nav-active-bg: rgba(10, 132, 255, 0.18);
+  --nav-hover-bg: rgba(255, 255, 255, 0.06);
+  --seg-bg: rgba(118, 118, 128, 0.24);
+  --seg-thumb: #636366;
+}
+
+/* ---- 1. 外壳 ---- */
+html[data-platform="ios"] .shell {
+  background: var(--bg-grouped) !important;
+  border: none;
+  border-radius: 0;
+}
+html[data-platform="ios"] .shell::before {
+  background: var(--bg-grouped) !important;
+  opacity: 1;
+  border-radius: 0;
+}
+html[data-platform="ios"] .shell.is-touch {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* ---- 2. 导航栏（iOS Large Title Navigation Bar） ---- */
+html[data-platform="ios"] .titlebar {
+  height: auto;
+  min-height: calc(var(--titlebar-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0;
+  gap: 4px;
+  border-bottom: 0.5px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-grouped) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  backdrop-filter: saturate(1.8) blur(20px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+html[data-platform="ios"] .titlebar .brand .logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+html[data-platform="ios"] .titlebar .name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+/* 导航栏按钮：44pt 触控区，图标居中 */
+html[data-platform="ios"] .titlebar .nav-toggle,
+html[data-platform="ios"] .titlebar .icon-btn,
+html[data-platform="ios"] .titlebar .win-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 19px;
+}
+html[data-platform="ios"] .titlebar .nav-toggle:hover,
+html[data-platform="ios"] .titlebar .icon-btn:hover {
+  background: var(--nav-hover-bg);
+}
+/* 标题栏上的“胶囊”是文字按钮；iOS 导航栏右侧的操作是纯 tint 色文字 */
+html[data-platform="ios"] .titlebar .chip {
+  height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 17px;
+  font-weight: 400;
+}
+html[data-platform="ios"] .titlebar .chip.on {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- 3. 标签栏（UITabBar） ---- */
+html[data-platform="ios"] .bottom-bar {
+  height: auto;
+  min-height: 49px;
+  padding-top: 4px;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
+  border-top: 0.5px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-grouped) 80%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  backdrop-filter: saturate(1.8) blur(20px);
+  position: relative;
+  z-index: 60;
+}
+html[data-platform="ios"] .bottom-bar .tab {
+  gap: 1px;
+  min-height: 44px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+}
+html[data-platform="ios"] .bottom-bar .tab > :first-child {
+  font-size: 25px;
+  line-height: 1;
+}
+html[data-platform="ios"] .bottom-bar .tab.active {
+  color: var(--accent);
+  background: transparent;
+}
+html[data-platform="ios"] .bottom-bar .tab:active {
+  opacity: 0.6;
+  transform: none;
+}
+/* 横屏：标签栏压到 32pt 高，图标 19pt */
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-platform="ios"] .bottom-bar {
+    min-height: 40px;
+    padding-top: 2px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 2px);
+  }
+  html[data-platform="ios"] .bottom-bar .tab {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  html[data-platform="ios"] .bottom-bar .tab > :first-child {
+    font-size: 19px;
+  }
+}
+
+/* ---- 4. 侧滑抽屉（iOS 的分组列表导航） ---- */
+html[data-platform="ios"] .sidebar {
+  background: var(--material-sidebar) !important;
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  border-right: 0.5px solid var(--hairline);
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 calc(env(safe-area-inset-bottom, 0px) + 16px);
+  width: min(82vw, 320px);
+  gap: 0;
+  box-shadow: 8px 0 40px -12px rgba(0, 0, 0, 0.25);
+}
+html[data-platform="ios"] .sidebar .section {
+  padding: 18px 20px 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-platform="ios"] .sidebar nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+}
+/* 行：44pt 高、左图标、右侧 chevron；选中 = tint 色文字而不是色块 */
+html[data-platform="ios"] .sidebar .nav-item {
+  position: relative;
+  height: 44px;
+  padding: 0 4px;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 400;
+  border-radius: 0;
+  margin: 0;
+  color: var(--text);
+}
+html[data-platform="ios"] .sidebar .nav-item + .nav-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 0.5px;
+  background: var(--separator);
+}
+html[data-platform="ios"] .sidebar .nav-item.active {
+  color: var(--accent);
+  background: transparent;
+  font-weight: 500;
+}
+html[data-platform="ios"] .sidebar .nav-item:active {
+  background: var(--nav-hover-bg);
+}
+html[data-platform="ios"] .sidebar .quick {
+  padding: 0 16px;
+  gap: 10px;
+}
+html[data-platform="ios"] .sidebar .quick button {
+  min-height: 44px;
+  font-size: 17px;
+}
+html[data-platform="ios"] .sidebar .today {
+  padding: 14px 20px;
+  font-size: 15px;
+}
+
+/* ---- 5. 右栏（AI / 日程 / 文献） ---- */
+html[data-platform="ios"] .dock {
+  background: var(--bg-grouped) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-left: 0.5px solid var(--hairline);
+  width: 100% !important;
+}
+html[data-platform="ios"] .dock > header {
+  padding: 8px 16px 4px;
+  gap: 8px;
+}
+html[data-platform="ios"] .dock > .body {
+  padding: 4px 0 12px;
+}
+
+/* 分段控件（UISegmentedControl）：日程 / AI / 文献、API 服务 / WebUI / 系统提示词 共用 */
+html[data-platform="ios"] .dock > header .tabs,
+html[data-platform="ios"] .dock .body .tabs {
+  display: flex;
+  gap: 0;
+  flex: none;
+  min-width: 0;
+  padding: 2px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--seg-bg);
+  overflow: hidden;
+}
+html[data-platform="ios"] .dock > header .tabs {
+  flex: 1 1 auto;
+}
+html[data-platform="ios"] .dock .body .tabs {
+  margin: 4px 16px 10px;
+}
+html[data-platform="ios"] .dock > header .tabs .tab,
+html[data-platform="ios"] .dock .body .tabs .tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: none;
+}
+html[data-platform="ios"] .dock > header .tabs .tab.on,
+html[data-platform="ios"] .dock .body .tabs .tab.on {
+  background: var(--seg-thumb);
+  color: var(--text);
+  font-weight: 600;
+  border-color: transparent;
+  box-shadow: 0 3px 8px 0 rgba(0, 0, 0, 0.12), 0 3px 1px 0 rgba(0, 0, 0, 0.04);
+}
+html[data-platform="ios"] .dock > header .wide-btn {
+  flex: none;
+  width: 44px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 18px;
+}
+html[data-platform="ios"] .dock .body .section-title {
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  padding: 18px 16px 6px;
+}
+
+/* ---- 6. 页面内容（Inset Grouped 列表） ---- */
+html[data-platform="ios"] .page-scroll {
+  padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
+  background: var(--bg-grouped);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-platform="ios"] .page-head {
+  padding: 8px 16px 4px;
+  margin-bottom: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-platform="ios"] .h1 {
+  font-size: var(--ios-large-title);
+  font-weight: 700;
+  letter-spacing: 0.37px;
+  line-height: 1.15;
+}
+html[data-platform="ios"] .h2 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+/* 卡片 = 一张分组表：白底、圆角 10、分隔线由行自己画、没有外阴影 */
+html[data-platform="ios"] .card {
+  background: var(--bg-card);
+  border: none;
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  margin: 0 16px var(--ios-group-gap);
+}
+/* 卡片之间留 35pt 太抢眼时，页内多张连续卡片可以收窄（用 .page-scroll > 后一个） */
+html[data-platform="ios"] .card + .card {
+  margin-top: calc(-1 * var(--ios-group-gap) + 8px);
+}
+/* 卡片内的行：44pt，行间分隔线从左 16pt 起（HIG inset separator） */
+html[data-platform="ios"] .card .field,
+html[data-platform="ios"] .card .row {
+  min-height: var(--ios-row-h);
+  padding: 10px 16px;
+  border-bottom: 0.5px solid var(--separator);
+  margin: 0;
+}
+html[data-platform="ios"] .card .field:last-child,
+html[data-platform="ios"] .card .row:last-child {
+  border-bottom: 0;
+}
+/* 表单输入：iOS 的 44pt、圆角 10、组内底色而不是描边 */
+html[data-platform="ios"] input[type="text"],
+html[data-platform="ios"] input[type="password"],
+html[data-platform="ios"] input[type="search"],
+html[data-platform="ios"] input[type="number"],
+html[data-platform="ios"] select,
+html[data-platform="ios"] textarea {
+  height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: var(--seg-bg);
+  font-size: 17px;
+  padding: 0 12px;
+}
+html[data-platform="ios"] textarea {
+  height: auto;
+  min-height: 88px;
+  padding: 10px 12px;
+  line-height: 1.4;
+}
+html[data-platform="ios"] input:focus,
+html[data-platform="ios"] textarea:focus,
+html[data-platform="ios"] select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* 按钮：默认是 iOS 的「描边/填充」二选一；高亮只淡出 */
+html[data-platform="ios"] button:not(.nav-item):not(.tab):not(.win-btn):not(.icon-btn) {
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 500;
+  transition: opacity 120ms var(--ios-press), background 120ms var(--ios-press);
+}
+html[data-platform="ios"] button:not(.nav-item):not(.tab):not(.win-btn):not(.icon-btn):active:not(:disabled) {
+  opacity: 0.6;
+}
+html[data-platform="ios"] .chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  border: none;
+  background: var(--seg-bg);
+  color: var(--text);
+}
+html[data-platform="ios"] .chip.on {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* 开关行（设置页）：左侧文字 + 右侧 UISwitch */
+html[data-platform="ios"] .switch-row {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 设置页：左分类栏 + 卡片 → 手机上分类变横向滚动的分段控件 */
+html[data-platform="ios"] #app .shell .settings-scroll > .page {
+  display: block;
+  height: auto;
+}
+html[data-platform="ios"] #app .shell .settings-scroll > .page > .body {
+  display: block;
+}
+html[data-platform="ios"] #app .shell .settings-scroll .cats {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: auto;
+  padding: 4px 16px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html[data-platform="ios"] #app .shell .settings-scroll .cats > input[type="search"] {
+  flex: none;
+  width: 160px;
+  height: 36px;
+  font-size: 15px;
+}
+html[data-platform="ios"] #app .shell .settings-scroll .cats .cat {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--seg-bg);
+  color: var(--text);
+  font-size: 15px;
+  text-align: center;
+}
+html[data-platform="ios"] #app .shell .settings-scroll .cats .cat.on {
+  background: var(--accent);
+  color: #fff;
+}
+html[data-platform="ios"] #app .shell .settings-scroll .cards {
+  overflow: visible;
+  padding: 0;
+  gap: 0;
+}
+html[data-platform="ios"] #app .shell .settings-scroll .cards .card {
+  margin: 0 16px var(--ios-group-gap);
+}
+html[data-platform="ios"] #app .shell .setting-card .label {
+  font-size: 15px;
+  color: var(--text);
+}
+
+/* 滚动条：iOS 默认不常驻 */
+html[data-platform="ios"] ::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+html[data-platform="ios"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
+  border: 0;
+  border-radius: 999px;
+}
+html[data-platform="ios"] .divider {
+  background: var(--separator);
+  height: 0.5px;
+}
+html[data-platform="ios"] .nav-backdrop {
+  background: rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* ---- 7. AI 面板 ---- */
+html[data-platform="ios"] .dock .meizi-top {
+  margin: 8px 16px 8px;
+  border-radius: 12px;
+}
+html[data-platform="ios"] .dock .head {
+  margin: 0 16px 8px;
+  padding: 0;
+  overflow: visible;
+}
+html[data-platform="ios"] .dock .composer {
+  margin: 0 12px 8px;
+  border-radius: 22px;
+  background: var(--seg-bg);
+  border: none;
+  padding: 6px 6px 6px 14px;
+}
+html[data-platform="ios"] .dock .composer textarea {
+  background: transparent;
+  border: none;
+  font-size: 17px;
+  padding: 8px 0;
+  box-shadow: none;
+}
+html[data-platform="ios"] .dock .composer .send {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+}
+
+/* ---- 8b. 邮箱：按 iOS 邮件 App 重排 ---- */
+html[data-platform="ios"] #app .shell .mailbox-scroll {
+  display: block;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll > .page {
+  display: block;
+  height: auto;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll > .page > .page-head {
+  flex-wrap: wrap;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll > .page > .page-head .spacer {
+  display: none;
+}
+/* 收件箱 / 发件箱 = 分段控件 */
+html[data-platform="ios"] #app .shell .mailbox-scroll .page-head .soft {
+  flex: 0 0 calc(50% - 4px);
+  min-height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: var(--seg-bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: none;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll .page-head .soft.primary {
+  background: var(--accent);
+  color: #fff;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll > .page > .body {
+  display: block;
+}
+/* 列表：全宽、iOS 表格行（不用圆角描边卡片） */
+html[data-platform="ios"] #app .shell .mailbox-scroll > .page > .body > .list {
+  width: auto;
+  gap: 0;
+  overflow: visible;
+  margin: 8px 16px 24px;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll .list .row {
+  padding: 10px 16px;
+  border: none;
+  border-bottom: 0.5px solid var(--separator);
+  border-radius: 0;
+  background: transparent;
+  container-type: inline-size;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll .list .row:last-child {
+  border-bottom: 0;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll .list .row.on {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+/* 详情：手机上不并排，点开时覆盖列表（iOS 的 push 效果） */
+html[data-platform="ios"] #app .shell .mailbox-scroll .preview {
+  display: none;
+}
+html[data-platform="ios"] #app .shell .mailbox-scroll:has(.list .row.on) .preview {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px
+    calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: var(--bg-grouped);
+  overflow-y: auto;
+}
+
+/* ---- 8c. 文献库：左列表 + 右详情 → 手机上列表全宽、详情覆盖；检索框从竖排标题改横排 ---- */
+html[data-platform="ios"] #app .shell .lit-scroll {
+  display: block;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-platform="ios"] #app .shell .lit-scroll > .page {
+  display: block;
+  height: auto;
+}
+html[data-platform="ios"] #app .shell .lit-scroll > .page > .body {
+  display: block;
+}
+/* 文献页的「在线检索」卡：标题、搜索框、按钮横排；手机上把输入框放到第二行铺满 */
+html[data-platform="ios"] #app .shell .lit-scroll .refs-card {
+  margin: 8px 16px 10px;
+  border: none;
+  border-radius: var(--radius-card);
+  padding: 12px;
+  max-height: none;
+}
+html[data-platform="ios"] #app .shell .lit-scroll .refs-card .refs-head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html[data-platform="ios"] #app .shell .lit-scroll .refs-card .refs-head .search-input {
+  flex: 1 1 100%;
+  order: 2;
+}
+html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .list {
+  width: auto;
+  gap: 0;
+  margin: 8px 16px 24px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .list .row {
+  border-radius: 0;
+  border: none;
+  border-bottom: 0.5px solid var(--separator);
+  min-height: var(--ios-row-h);
+  padding: 10px 16px;
+  background: transparent;
+}
+html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .list .row.on {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .detail {
+  display: none;
+}
+html[data-platform="ios"] #app .shell .lit-scroll:has(.list .row.on) > .page > .body > .detail {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px
+    calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: var(--bg-grouped);
+  overflow-y: auto;
+}
+/* 顶部项目 / 颜色筛选条：横向滚动，不换行 */
+html[data-platform="ios"] #app .shell .lit-scroll .bar {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding: 4px 16px;
+}
+
+/* ---- 8d. 备忘录：列表 + 编辑器 → 手机上列表全宽、编辑器覆盖 ---- */
+html[data-platform="ios"] #app .shell .memos-scroll {
+  display: block;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-platform="ios"] #app .shell .memos-scroll > .page {
+  display: block;
+  height: auto;
+}
+html[data-platform="ios"] #app .shell .memos-scroll > .page > .body {
+  display: block;
+}
+html[data-platform="ios"] #app .shell .memos-scroll > .page > .body > .list {
+  width: auto;
+  padding: 0 16px;
+}
+html[data-platform="ios"] #app .shell .memos-scroll > .page > .body > .list .row {
+  border-radius: 10px;
+  border: none;
+  border-bottom: 0.5px solid var(--separator);
+  min-height: var(--ios-row-h);
+  padding: 10px 4px;
+  background: transparent;
+}
+html[data-platform="ios"] #app .shell .memos-scroll > .page > .body > .list .row.on {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+html[data-platform="ios"] #app .shell .memos-scroll .editor-pane {
+  flex: none;
+  margin: 12px 16px 24px;
+  border: none;
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+}
+
+/* ---- 8e. 作业：顶部一排操作按钮在手机上铺满两行，不要挤成一排 ---- */
+html[data-platform="ios"] #app .shell .homework-scroll > .page > .bar {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 16px;
+}
+html[data-platform="ios"] #app .shell .homework-scroll > .page > .bar .soft {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+/* ---- 8. 日历：手机上两栏 → 单列 ---- */html[data-platform="ios"] #app .shell .page-scroll.calendar-scroll {
+  display: block;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-platform="ios"] #app .shell .page-scroll.calendar-scroll > .page {
+  display: block;
+  height: auto;
+}
+html[data-platform="ios"] #app .shell .page-scroll.calendar-scroll > .page > .body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+html[data-platform="ios"] #app .shell .calendar-card,
+html[data-platform="ios"] #app .shell .side-stack {
+  flex: none;
+  width: auto;
+}
+html[data-platform="ios"] #app .shell .calendar-card > .calendar-scroll {
+  flex: none;
+  overflow: visible;
+}
+html[data-platform="ios"] .month-grid {
+  grid-auto-rows: minmax(52px, 1fr);
+}
+html[data-platform="ios"] .month-grid .day-cell {
+  min-height: 52px;
+  padding: 3px 4px;
+  gap: 1px;
+}
+
+/* ---- 9. 触屏通用 ---- */
+html[data-platform="ios"] {
+  -webkit-tap-highlight-color: transparent;
+  /* 原生复选框 / 单选框 / range 一律用系统蓝（iOS 的 tintColor 会染这些控件） */
+  accent-color: var(--accent);
+}
+/* 原生 checkbox 放大到 22pt（iOS 表格里的勾选框是这个尺寸） */
+html[data-platform="ios"] input[type="checkbox"],
+html[data-platform="ios"] input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  margin: 0;
+}
+html[data-platform="ios"] body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-platform="ios"] input,
+html[data-platform="ios"] textarea,
+html[data-platform="ios"] [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}

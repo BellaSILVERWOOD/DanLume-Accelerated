@@ -3,22 +3,10 @@
 import IconGlyph from "../components/IconGlyph.vue";
 import SoftButton from "../components/SoftButton.vue";
 import type { GlyphName } from "../icons";
+import type { PageKey } from "../lib/appBus";
 import { isTouch } from "../lib/platform";
 
-export type PageKey =
-  | "dashboard"
-  | "calendar"
-  | "mail"
-  | "notices"
-  | "memos"
-  | "homework"
-  | "ehall"
-  | "classroom"
-  | "docs"
-  | "lit"
-  | "latex"
-  | "student"
-  | "settings";
+export type { PageKey };
 
 const props = defineProps<{
   current: PageKey;
@@ -27,6 +15,8 @@ const props = defineProps<{
   dockVisible?: boolean;
   /** 中栏（页面内容）是否显示：关掉时左侧**不应该**再高亮任何页面 */
   middleVisible?: boolean;
+  /** 服务端下发了选课能力（复旦账号）才显示「选课」—— 对应旧版无关，v2 新增 */
+  courseEnabled?: boolean;
   today: { day: string; week: string; month: string; done: number; total: number };
 }>();
 const emit = defineEmits<{
@@ -47,6 +37,7 @@ const NAV: { key: PageKey | "ai"; label: string; glyph: GlyphName; desktopOnly?:
   { key: "homework", label: "作业", glyph: "DOWNLOAD" },
   { key: "ehall", label: "eHall", glyph: "FOLDER", desktopOnly: true },
   { key: "classroom", label: "空教室", glyph: "CALENDAR", desktopOnly: true },
+  { key: "course", label: "选课", glyph: "CHECK", desktopOnly: true },
   { key: "docs", label: "文档", glyph: "DOCUMENT" },
   { key: "lit", label: "文献库", glyph: "FOLDER" },
   { key: "latex", label: "公式", glyph: "EDIT" },
@@ -75,7 +66,7 @@ function isActive(item: { key: PageKey | "ai" }): boolean {
     <div class="section">导航</div>
     <nav>
       <button
-        v-for="item in NAV.filter((one) => !(one.desktopOnly && isTouch))"
+        v-for="item in NAV.filter((one) => !(one.desktopOnly && isTouch) && !(one.key === 'course' && !courseEnabled))"
         :key="item.key"
         class="nav-item"
         :class="{ active: isActive(item) }"

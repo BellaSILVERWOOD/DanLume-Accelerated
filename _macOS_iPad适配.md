@@ -8,9 +8,10 @@
 
 | 平台 | 状态 | 依据 |
 | --- | --- | --- |
-| Windows | ✅ 已验证 | `cargo test` **258 passed / 0 failed / 39 ignored**；`npm run build` **零错误** |
-| macOS | 🟡 代码级判断 | Rust 已跨平台、`tauri.conf.json` 已配好 `dmg`/`app`；缺 icns 图标 + 真机编译 |
-| iPad (iOS) | 🟡 代码级判断 | 桌面专属能力已 `#[cfg(desktop)]` 门控、iOS 配置已加；缺图标 + Xcode 编译 + 触屏 UI 精修 |
+| Windows | ✅ 已验证 | `cargo test` **258 passed / 0 failed / 39 ignored**（这一轮改动后首跑）；`npm run build` **零错误** |
+| macOS | 🟡 代码级判断 | Rust 已跨平台、`tauri.conf.json` 已配好 `dmg`/`app` + `icon.icns`；缺真机编译 |
+| iPad (iOS) | 🟡 代码级判断 | 桌面专属能力已 `#[cfg(desktop)]` 门控、抽屉导航 + 右栏浮层 + 安全区已做；缺真机验收 |
+| iPhone (iOS) | 🟡 代码级判断 | 与 iPad 同一 iOS 目标；底部标签栏 + 手机布局 + **iOS 18 风格皮肤**已做；缺真机验收 |
 
 **核心结论**：Rust 后端本来就已经按 `#[cfg(windows)]` / `#[cfg(not(windows))]` 分好了大半，
 这一轮把剩下几处**只认 Windows 的路径 / 打开外部程序 / 目录探测**改成跨平台，
@@ -39,7 +40,15 @@
 | `src/lib/platform.ts` | 新增：前端平台探测（`isMac` / `isIOS` / `isIPad` / `isTouch` / `isDesktop` / `modKey`） |
 | `src/App.vue` | `.shell` 加 `is-touch` / `is-ipad` / `nav-open` class；触屏安全区；**触屏响应式**：侧栏变抽屉、右栏变浮层 |
 | `src/layout/TitleBar.vue` | 触屏隐藏窗口按钮；加 ☰ 抽屉开关 |
-| `src/layout/SideNav.vue` | 触屏隐藏 eHall / 空教室 / 梅子三个桌面专属入口 |
+| `src/layout/SideNav.vue` | 触屏隐藏 eHall / 空教室 / 梅子三个桌面专属入口；`PageKey` 类型移到 `lib/appBus.ts` 共享 |
+| `src/layout/BottomBar.vue` | **新增**：iPhone 底部标签栏（首页 / 日历 / 作业 / 梅子 / 设置 / 更多） |
+| `src/lib/appBus.ts` | 新增共享的 `PageKey` / `NavItem` 类型 |
+| `src/lib/platform.ts` | 修正 `isMac` / `isIPad` / 新增 `isIPhone` / `isPhone`（区分 iPhone 与 iPad，修掉 iPhone UA 含 `like Mac OS X` 被误判成 Mac 的问题） |
+| `index.html` | viewport 加 `viewport-fit=cover`（刘海屏安全区） |
+| `src/App.vue` | 手机竖排布局；`is-phone` class；底部标签栏挂载 |
+| `src/layout/TitleBar.vue` | 手机上隐藏 slogan 与「中栏/右栏」chip |
+| `src/styles/ios.css` | **新增**：整套 iOS 18 风格皮肤（只在 `html[data-platform="ios"]` 生效）——Liquid Glass 导航栏/标签栏/抽屉、大标题、分组列表（白底 10–12px 圆角、无外阴影）、iOS 系统色（浅 #F2F2F7 / 深 #000 + #1C1C1E）、SF Pro / PingFang 字体、44px 输入框、分段控件（API 服务 / WebUI 对话 / 系统提示词 与 日程 / AI / 文献 两套）、按下回弹反馈、细滚动条、日历单列月历；桌面端完全不挂这个属性，观感不变 |
+| `src/main.ts` | `isIOS` 时在 `<html>` 上挂 `data-platform="ios"`，作为 ios.css 的总开关 |
 
 ## 3. 已验证 vs 代码级判断（不粉饰）
 
@@ -111,3 +120,21 @@ iPad 上跑起来后：主界面是同一套 Vue，靠「中栏 / 右栏」切�
 - `secrets.rs` 的 `protect/unprotect` 本来就有 `#[cfg(not(windows))]` 分支，返回 `plain:` 前缀；这一轮**没改它**，避免动到账号 token / SMTP 密码这条线。
 - `tauri.conf.json` 里 `bundle.targets` 加了 `dmg`/`app`，在 Windows 上 `tauri build` 会跳过它们（只出 nsis），不影响现有打包。
 - 所有 `.bak-20261130` / `.bak-20261122` 文件是历史备份，**没动**。
+
+## 9. 怎么在 Windows 上预览 iPhone 视图（已验证可行）
+
+Windows 上没有 iOS 模拟器（Xcode 的模拟器只在 mac）。但界面是普通 Web，可以在 Windows 上做**真正的 iPhone 设备模拟**：
+
+1. `npm run dev`（端口 5273）；
+2. 用 Chrome 的 DevTools 协议（`--remote-debugging-port=9333` 启动一个 Chrome）：
+   - `Emulation.setDeviceMetricsOverride`：390×844、`deviceScaleFactor:2`、`mobile:true`
+   - `Emulation.setTouchEmulationEnabled`：`maxTouchPoints:5`
+   - `Emulation.setUserAgentOverride`：iPhone UA
+3. 这三个是浏览器内核级的模拟，`navigator.maxTouchPoints`、UA、`innerWidth` 都会真的变；
+   `platform.ts` 据此判 `isPhone` / `isTouch`，`main.ts` 挂 `data-platform="ios"`，iOS 皮肤才会加载。
+
+⚠️ **别在 Claude 的 Browser pane 里试**：那是 Electron 自己的 webview，UA 和触摸点是宿主进程的，
+JS 里 `defineProperty(navigator,...)` 覆盖不了它读到的值，截出来的只是「桌面布局缩到 375px」。
+
+截图目录：`_iphone_shots_ios/`（01 仪表板 / 02 日历 / 03 抽屉 / 04 AI / 05 横屏 / 99 桌面对照）。
+其中 `99-desktop-unchanged.png` 是 1440×900 的桌面视图，证明 iOS 皮肤**只在手机上生效、桌面观感完全没变**。
