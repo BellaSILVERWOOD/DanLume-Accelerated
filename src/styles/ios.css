@@ -819,7 +819,8 @@ html[data-platform="ios"] #app .shell .homework-scroll > .page > .bar .soft {
   min-height: 40px;
 }
 
-/* ---- 8. 日历：手机上两栏 → 单列 ---- */html[data-platform="ios"] #app .shell .page-scroll.calendar-scroll {
+/* ---- 8. 日历：手机上两栏 → 单列 ---- */
+html[data-platform="ios"] #app .shell .page-scroll.calendar-scroll {
   display: block;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
