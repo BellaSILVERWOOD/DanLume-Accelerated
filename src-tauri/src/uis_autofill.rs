@@ -19,13 +19,14 @@ pub const USER_KEY: &str = "uis_username";
 pub const PASS_KEY: &str = "uis_password";
 pub const AUTOFILL_KEY: &str = "uis_autofill";
 
-/// 登录页所在的主机（这两台上都算「登录页」，不在上面时才认为登录成功了）
+/// 当前统一身份认证主机。
 pub fn is_login_host(host: &str) -> bool {
-    let host = host.to_ascii_lowercase();
-    host == "id.fudan.edu.cn"
-        || host.ends_with(".id.fudan.edu.cn")
-        || host == "uis.fudan.edu.cn"
-        || host.ends_with(".uis.fudan.edu.cn")
+    host.eq_ignore_ascii_case("id.fudan.edu.cn")
+}
+
+pub fn allow_auth_navigation(url: &tauri::Url) -> bool {
+    let host = url.host_str().unwrap_or("").trim_end_matches('.');
+    host != "uis.fudan.edu.cn" && !host.ends_with(".uis.fudan.edu.cn")
 }
 
 /// 能不能自动填（Python 版 `autofill_enabled` + `has_credentials`）
@@ -69,6 +70,7 @@ pub fn script(store: &Store) -> String {
 const AUTO_ENTER_JS: &str = r#"
 (function(){
   var KEY = 'danlume-autologin';
+  if (!['https://elearning.fudan.edu.cn', 'https://ehall.fudan.edu.cn', 'https://fdjwgl.fudan.edu.cn'].includes(location.origin)) return;
   function norm(text){ return String(text || '').replace(/\s+/g, '').toLowerCase(); }
   function shown(el){
     try {
@@ -106,6 +108,7 @@ const AUTO_ENTER_JS: &str = r#"
 /// ③ 填完校验真的写进去了；④ 只有校验通过才点「登录」；⑤ 整体重试多次。
 const AUTOFILL_JS: &str = r#"
 (function(){
+  if (location.origin !== 'https://id.fudan.edu.cn') return;
   var user = __USER__, pwd = __PWD__;
   if (!user || !pwd) { return; }
   var tries = 0, maxTries = 9;
@@ -362,7 +365,11 @@ mod tests {
     #[test]
     fn login_hosts_are_recognized() {
         assert!(is_login_host("id.fudan.edu.cn"));
-        assert!(is_login_host("UIS.FUDAN.EDU.CN"));
+        assert!(is_login_host("ID.FUDAN.EDU.CN"));
+        assert!(!is_login_host("UIS.FUDAN.EDU.CN"));
+        assert!(!is_login_host("other.id.fudan.edu.cn"));
+        assert!(!allow_auth_navigation(&"https://uis.fudan.edu.cn./".parse().unwrap()));
+        assert!(allow_auth_navigation(&"https://id.fudan.edu.cn/".parse().unwrap()));
         assert!(!is_login_host("fdjwgl.fudan.edu.cn"));
         assert!(!is_login_host("elearning.fudan.edu.cn"));
         assert!(!is_login_host(""));

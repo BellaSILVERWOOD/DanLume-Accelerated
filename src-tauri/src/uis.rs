@@ -1,17 +1,8 @@
-//! UIS 统一身份认证（CAS）登录 + 会话存取（对应旧版 `uis_login.py`）。
-//!
-//! 与旧版的关系：旧版是靠内嵌浏览器登录、再从磁盘读 cookie；v2 直接走 HTTP：
-//! 1. GET `https://uis.fudan.edu.cn/authserver/login`（可带 `?service=`）拿隐藏字段 `execution`/`_eventId`/`lt`；
-//! 2. POST 学号 + 密码，跟随 302 收 `Set-Cookie`；
-//! 3. 会话（cookie 串）用 **DPAPI** 加密后存 settings 的 `uis_session`；
-//! 4. 密码只在当次 POST 用，除非用户显式开「记住密码」（`uis_autofill=1`）才 DPAPI 存 `uis_password`。
+//! UIS 业务会话存取。交互认证由官方新版网页登录页完成。
 use serde_json::{json, Value};
 
 use crate::store::Store;
 
-pub const UIS_LOGIN_URL: &str = "https://uis.fudan.edu.cn/authserver/login";
-/// Canvas（eLearning）走 SAML，登录时把 service 带上，一次登录同时拿到两个服务的会话
-pub const CANVAS_SERVICE: &str = "https%3A%2F%2Felearning.fudan.edu.cn%2Flogin%2Fsaml";
 pub const SESSION_KEY: &str = "uis_session";
 pub const USER_KEY: &str = "uis_username";
 pub const PASS_KEY: &str = "uis_password";
@@ -267,49 +258,6 @@ impl Jar {
     }
 }
 
-/// 从登录页 HTML 里抠出表单要提交的隐藏字段
-pub fn parse_login_form(html: &str) -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = Vec::new();
-    let lower = html.to_lowercase();
-    let mut cursor = 0usize;
-    while let Some(found) = lower[cursor..].find("<input") {
-        let start = cursor + found;
-        let Some(end_rel) = lower[start..].find('>') else {
-            break;
-        };
-        let tag = &html[start..start + end_rel];
-        cursor = start + end_rel;
-        let attr = |name: &str| -> Option<String> {
-            let lowered = tag.to_lowercase();
-            let at = lowered.find(&format!("{name}="))?;
-            let rest = &tag[at + name.len() + 1..];
-            let quote = rest.chars().next()?;
-            if quote == '"' || quote == '\'' {
-                let body = &rest[1..];
-                let close = body.find(quote)?;
-                Some(body[..close].to_string())
-            } else {
-                let close = rest
-                    .find(|ch: char| ch.is_whitespace() || ch == '>')
-                    .unwrap_or(rest.len());
-                Some(rest[..close].to_string())
-            }
-        };
-        let kind = attr("type").unwrap_or_default().to_lowercase();
-        if kind == "submit" || kind == "button" {
-            continue;
-        }
-        if let Some(name) = attr("name") {
-            let value = attr("value").unwrap_or_default();
-            if let Some(slot) = out.iter_mut().find(|(key, _)| key == &name) {
-                slot.1 = value;
-            } else {
-                out.push((name, value));
-            }
-        }
-    }
-    out
-}
 
 // ------------------------------------------------------------------ 会话存取
 /// 把会话写进库（DPAPI 加密）。
@@ -490,111 +438,6 @@ pub fn saved_password(store: &Store) -> String {
         .unwrap_or_default()
 }
 
-/// 登录：GET 登录页 → 取隐藏字段 → POST → 收 cookie
-pub fn login(store: &Store, username: &str, password: &str) -> Result<Value, String> {
-    let username = username.trim();
-    if username.is_empty() || password.is_empty() {
-        return Err("要填学号和密码".to_string());
-    }
-    let page_url = format!("{UIS_LOGIN_URL}?service={CANVAS_SERVICE}");
-    let page = agent(&page_url)
-        .get(&page_url)
-        .call()
-        .map_err(|exc| format!("打不开登录页：{exc}"))?
-        .into_string()
-        .map_err(|exc| format!("登录页读不出来：{exc}"))?;
-    let fields = parse_login_form(&page);
-    if fields.is_empty() {
-        return Err("登录页结构变了（一个隐藏字段都没找到）".to_string());
-    }
-    let mut jar = Jar::default();
-    let form: String = fields
-        .iter()
-        .filter(|(name, _)| name != "username" && name != "password" && name != "submit")
-        .map(|(name, value)| {
-            format!(
-                "{}={}",
-                urlencode(name),
-                urlencode(if value.is_empty() { "submit" } else { value })
-            )
-        })
-        .chain(vec![
-            format!("username={}", urlencode(username)),
-            format!("password={}", urlencode(password)),
-            "submit=LOGIN".to_string(),
-        ])
-        .collect::<Vec<_>>()
-        .join("&");
-    let response = agent(&page_url)
-        .post(&page_url)
-        .set("Content-Type", "application/x-www-form-urlencoded")
-        .send_string(&form);
-    let mut redirects = 0;
-    let mut current = match response {
-        Ok(res) => res,
-        Err(ureq::Error::Status(code, res)) => {
-            return Err(format!("登录请求被拒绝（HTTP {code}）"));
-        }
-        Err(exc) => return Err(format!("登录请求失败：{exc}")),
-    };
-    // 把返回的所有 Set-Cookie 都收下来（按域记，避免各站同名互相覆盖）
-    for value in current.all("set-cookie") { jar.merge_set_cookie_for("uis.fudan.edu.cn", value); }
-    // 有些 CAS 会在 302 链上分段种 cookie：手动跟几跳
-    while redirects < 5 {
-        let Some(location) = current.header("location").map(|v| v.to_string()) else {
-            break;
-        };
-        let next_url = if location.starts_with("http") {
-            location
-        } else if location.starts_with('/') {
-            format!("https://uis.fudan.edu.cn{location}")
-        } else {
-            break;
-        };
-        let hop_host = host_of(&next_url);
-        let follow = agent(&next_url)
-            .get(&next_url)
-            .set("Cookie", &jar.to_header())
-            .call();
-        let next = match follow {
-            Ok(res) => res,
-            Err(ureq::Error::Status(_, res)) => res,
-            Err(_) => break,
-        };
-        for value in next.all("set-cookie") {
-            jar.merge_set_cookie_for(&hop_host, value);
-        }
-        current = next;
-        redirects += 1;
-    }
-    if jar.is_empty() {
-        return Err("登录没有拿到任何 cookie：多半是账号密码不对，或者需要验证码".to_string());
-    }
-    save_session(store, &jar, username)?;
-    let _ = store.set_setting(USER_KEY, username);
-    remember_password(store, password)?;
-    Ok(json!({
-        "ok": true,
-        "username": username,
-        "cookies": jar.count(),
-        "has_castgc": jar.get("CASTGC").is_some(),
-        "redirects": redirects,
-    }))
-}
-
-fn urlencode(text: &str) -> String {
-    let mut out = String::new();
-    for byte in text.as_bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(*byte as char)
-            }
-            b' ' => out.push('+'),
-            other => out.push_str(&format!("%{other:02X}")),
-        }
-    }
-    out
-}
 
 // ------------------------------------------------------------------ 第二跳：ID 会话 → 服务会话
 /// 带着已存会话请求目标站点，手动跟随重定向并收集新 cookie。
@@ -665,46 +508,6 @@ mod tests {
         Store::open().expect("建临时库失败")
     }
 
-    /// 真联网：用库里已存的学号 + DPAPI 密码跑一次真实 CAS 登录
-    /// 跑法：cargo test --lib -- --ignored --nocapture uis_real_login
-    #[test]
-    #[ignore]
-    fn uis_real_login() {
-        let store = crate::testdata::real_store("uis");
-        let user = store.setting(USER_KEY).unwrap_or_default();
-        let pwd = saved_password(&store);
-        println!("学号 = {user}，密码长度 = {}", pwd.len());
-        if user.is_empty() || pwd.is_empty() {
-            println!("缺少学号或密码，跳过真实登录");
-            return;
-        }
-        match login(&store, &user, &pwd) {
-            Ok(value) => println!("登录成功：{value}"),
-            Err(exc) => println!("登录失败：{exc}"),
-        }
-        println!("登录后状态：{}", status(&store));
-    }
-
-    const SAMPLE: &str = r#"
-      <form id="cas" method="post">
-        <input type="hidden" name="execution" value="e1s1" />
-        <input type="hidden" name="_eventId" value="submit" />
-        <input type="hidden" name="lt" value="LT-123-abc" />
-        <input type="text" name="username" />
-        <input type="password" name="password" />
-        <input type="submit" name="submit" value="登录" />
-      </form>
-    "#;
-
-    #[test]
-    fn parses_hidden_fields() {
-        let fields = parse_login_form(SAMPLE);
-        println!("字段：{fields:?}");
-        assert!(fields.iter().any(|(k, v)| k == "execution" && v == "e1s1"));
-        assert!(fields.iter().any(|(k, v)| k == "lt" && v == "LT-123-abc"));
-        assert!(fields.iter().any(|(k, _)| k == "username"));
-        assert!(!fields.iter().any(|(k, _)| k == "submit"), "提交按钮不该当字段");
-    }
 
     #[test]
     fn jar_merges_set_cookie() {

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // 仪表板：与旧版 page_dashboard.py 的格子顺序一致
 // 今天(2) 天气(2) / 即将到来(2) 教务信息(1) 最近作业(1) / ehall 卡 ×4 …
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { listen } from "@tauri-apps/api/event";
+import { isIOS } from "../lib/platform";
 import HeroWidget from "../components/HeroWidget.vue";
 import ListWidget from "../components/ListWidget.vue";
 import WidgetCard from "../components/WidgetCard.vue";
@@ -15,6 +17,7 @@ import {
   ehallOpen,
   ehallRefreshOnline,
   eventsOn,
+  isTauri,
   recentAssignments,
   recentNotices,
   upcomingEvents,
@@ -28,6 +31,7 @@ import {
 } from "../api";
 
 const emit = defineEmits<{ (e: "open-page", key: string): void }>();
+defineProps<{ nativeShell?: boolean }>();
 
 /**
  * 首页不显示的 ehall 卡。
@@ -82,7 +86,7 @@ const todayDone = ref(0);
  * 会话失效时提示去登录；「粘贴抓取」保留为兜底。
  */
 async function syncEhall() {
-  const targets = ehall.value.filter((card) => card.source.trim());
+  const targets = ehall.value.filter((card) => card.key !== "sports" && card.source.trim());
   if (!targets.length) {
     syncHint.value = "还没有来源地址：点下面任意一张卡的「抓取」，或去 设置 → 仪表板 填地址";
     return;
@@ -115,6 +119,14 @@ async function grabCard(card: EhallCard) {
       syncHint.value = result.error || "打不开抓取窗口";
       return;
     }
+    if (card.key === "sports") {
+      if (isIOS) {
+        if (result.updated) await loadCards();
+        return;
+      }
+      syncHint.value = "在新版统一身份认证大厅选择体育服务，或点查询窗口的「认证后回查」。读到个人课外活动考勤后，次数会自动更新。";
+      return;
+    }
     syncHint.value = result.default
       ? "已打开 eHall：在里面登录后点进对应服务，页面数据会自动写回这张卡（以后「同步 ehall」直接用这个地址）"
       : "已打开抓取窗口：等页面加载完，数据会自动写回";
@@ -135,7 +147,8 @@ async function openEhallHome() {
 
 /** 打开粘贴框（默认选第一张有地址的卡） */
 function openPaste() {
-  pasteKey.value = (ehall.value.find((card) => card.source.trim()) || ehall.value[0] || { key: "card" }).key;
+  const cards = ehall.value.filter(card => card.key !== "sports");
+  pasteKey.value = (cards.find(card => card.source.trim()) || cards[0] || { key: "card" }).key;
   pasteText.value = "";
   pasteResult.value = "";
   pasteOpen.value = true;
@@ -153,13 +166,21 @@ async function submitPaste() {
   await loadCards();
 }
 
+let scheduleRead = 0;
+async function refreshSchedule() {
+  const read = ++scheduleRead;
+  const [upcoming, rows] = await Promise.all([upcomingEvents(5), eventsOn(isoToday())]);
+  if (read !== scheduleRead) return;
+  items.value = upcoming;
+  todayTotal.value = rows.length;
+  todayDone.value = rows.filter(one => one.done).length;
+}
+defineExpose({ refreshSchedule });
+
 async function refresh() {
   busy.value = true;
   try {
-    items.value = await upcomingEvents(5);
-    const todayRows = await eventsOn(isoToday());
-    todayTotal.value = todayRows.length;
-    todayDone.value = todayRows.filter((one) => one.done).length;
+    await refreshSchedule();
     notices.value = await recentNotices(5);
     const result = await recentAssignments(4);
     assignments.value = result.items || [];
@@ -182,7 +203,7 @@ function when(item: UpcomingItem): string {
 const EHALL_CARDS = [
   { title: "校园卡余额", glyph: "LOCK", tone: "teal", hint: "填一张卡页面的地址" },
   { title: "校车安排", glyph: "CLOCK", tone: "amber", hint: "填校车时刻页面的地址" },
-  { title: "体育刷锻", glyph: "CHECK", tone: "rose", hint: "填刷锻页面的地址" },
+  { title: "体育刷锻", glyph: "CHECK", tone: "rose", hint: "复旦体育管理综合查询系统" },
   { title: "图书馆人数", glyph: "CONTACT", tone: "sky", hint: "填在馆人数页面的地址" },
 ] as const;
 
@@ -193,6 +214,18 @@ async function loadCards() {
   const all = await ehallCards();
   ehall.value = all.filter((card) => !HIDDEN_EHALL.has(card.key));
 }
+let unlistenSports: (() => void) | undefined;
+let mounted = true;
+onMounted(async () => {
+  if (!isTauri || isIOS) return;
+  const off = await listen("sports-updated", loadCards);
+  if (mounted) unlistenSports = off;
+  else off();
+});
+onUnmounted(() => {
+  mounted = false;
+  unlistenSports?.();
+});
 const syncHint = ref("");
 const pasteOpen = ref(false);
 const pasteKey = ref("card");
@@ -344,7 +377,7 @@ function cardMeta(card: EhallCard): string {
     <div class="section-label">
       ehall 数据　登录一次 ehall 就能取；地址在 设置 → 仪表板 里填
       <span v-if="syncHint" class="sync-hint">{{ syncHint }}</span>
-      <a class="jump-link" @click="emit('open-page', 'classroom')">空教室 →</a>
+      <a v-if="!nativeShell" class="jump-link" @click="emit('open-page', 'classroom')">空教室 →</a>
     </div>
     <div class="grid">
       <WidgetCard
@@ -359,13 +392,14 @@ function cardMeta(card: EhallCard): string {
         <div class="empty-value" :class="{ ok: card.ok }">
           {{ card.ok ? card.value || "已同步" : "还没取到" }}
         </div>
-        <div v-if="card.ok && card.lines.length" class="card-lines">
+        <div v-if="card.status" class="tiny">{{ card.status }}</div>
+        <div v-else-if="card.ok && card.lines.length" class="card-lines">
           {{ card.lines.slice(0, 3).join(" · ") }}
         </div>
         <div v-else class="tiny">{{ card.error || "点「同步 ehall」" }}</div>
         <div class="card-actions">
-          <button class="mini" :disabled="busy" @click="grabCard(card)">抓取</button>
-          <span class="tiny">{{ card.source ? "已记住来源" : "会打开 eHall" }}</span>
+          <button class="mini" :disabled="card.key !== 'sports' && busy" @click="grabCard(card)">{{ card.key === 'sports' ? '查询刷锻次数' : '抓取' }}</button>
+          <span class="tiny">{{ card.key === 'sports' ? '复旦体育管理综合查询系统' : card.source ? '已记住来源' : '会打开 eHall' }}</span>
         </div>
       </WidgetCard>
     </div>
@@ -381,7 +415,7 @@ function cardMeta(card: EhallCard): string {
           在 eHall / 校园卡 / 图书馆页面里 <b>Ctrl+A 全选 → Ctrl+C</b>，粘到下面；解析结果会写进对应卡片。
         </div>
         <select v-model="pasteKey">
-          <option v-for="card in ehall" :key="card.key" :value="card.key">{{ card.title }}</option>
+          <option v-for="card in ehall.filter(card => card.key !== 'sports')" :key="card.key" :value="card.key">{{ card.title }}</option>
         </select>
         <textarea v-model="pasteText" rows="8" placeholder="把页面文字粘到这里…" />
         <div class="paste-foot">

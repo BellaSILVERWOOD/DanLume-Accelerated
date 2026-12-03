@@ -6,6 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import SoftButton from "./SoftButton.vue";
 import Pill from "./Pill.vue";
+import { accountLoggedOut } from "../lib/appBus";
 import {
   accountDevices,
   accountHealth,
@@ -365,10 +366,12 @@ async function kickFromLimit(id: number) {
 }
 
 async function doLogout() {
-  if (!confirm("退出登录后本地会清掉服务器 token，确定？")) return;
+  if (!await window.confirm("退出登录后本地会清掉服务器 token，确定？")) return;
   busy.value = true;
   try {
-    await accountLogout();
+    const result = await accountLogout();
+    if (!result.ok) throw new Error("退出登录失败");
+    accountLoggedOut.value++;
     message.value = "已退出登录";
     devicesOpen.value = false;
     devices.value = [];

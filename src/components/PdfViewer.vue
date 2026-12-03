@@ -11,12 +11,8 @@
 // 数据来源也不再走 base64（22 MB 文件要变成 30 MB 字符串过一遍 IPC）：优先用 Tauri 的
 // asset 协议把本地文件当 URL 交给 pdf.js，它自己按需读；asset 协议不可用时才退回 base64。
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
-import * as pdfjs from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { readFileBase64 } from "../api";
-
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 // 中文 / 日文 / 韩文 PDF 用的是「预定义 CMap」编码（UniGB-UCS2-H 等）：
 // 不给 pdf.js 这些 CMap，它连字符都解不出来，画面上就只剩数字和字母，
@@ -91,7 +87,7 @@ async function destroy() {
   slots.value = [];
   pageCount.value = 0;
   pageIndex.value = 1;
-  if (pagesEl.value) pagesEl.value.replaceChildren();
+  if (pagesEl.value) pagesEl.value.textContent = "";
   const current = doc.value;
   doc.value = null;
   if (current) {
@@ -137,7 +133,8 @@ async function drawPage(number: number) {
     }
     if (myRender !== renderToken) return;
     // 真实高度可能和估算的略有出入：只替换内容；占位块高度只增不减，避免相邻页叠在一起
-    wrapper.replaceChildren(canvas);
+    wrapper.textContent = "";
+    wrapper.appendChild(canvas);
     const realHeight = Math.floor(viewport.height);
     const placeholder = parseInt(wrapper.style.height || "0", 10) || 0;
     if (realHeight > placeholder) wrapper.style.height = `${realHeight}px`;
@@ -209,7 +206,8 @@ function buildSlots() {
     fragment.appendChild(wrapper);
     list.push({ number, width: box.width, height });
   }
-  container.replaceChildren(fragment);
+  container.textContent = "";
+  container.appendChild(fragment);
   slots.value = list;
 }
 
@@ -226,7 +224,7 @@ async function repaint() {
   for (const slot of slots.value) {
     const wrapper = wrappers.get(slot.number);
     if (!wrapper) continue;
-    wrapper.replaceChildren();
+    wrapper.textContent = "";
     wrapper.style.width = `${box.width}px`;
     const height = Math.floor(box.width * (aspects.get(slot.number) || aspect));
     wrapper.style.height = `${height}px`;
@@ -247,6 +245,8 @@ async function load() {
   loading.value = true;
   try {
     await destroy();
+    const pdfjs = await import("../lib/pdfRuntime");
+    if (my !== token) return;
     const params: Record<string, unknown> = {
       cMapUrl: CMAP_URL,
       cMapPacked: true,

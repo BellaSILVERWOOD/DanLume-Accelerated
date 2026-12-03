@@ -6,11 +6,7 @@
 // * 图片 → base64 data URL，按 OpenAI 兼容的 `image_url` 发给多模态模型。
 //
 // 上限沿用 Python 版：单文件 12 万字、一次 60 个、合计 40 万字、最多 6 张图、单图 4 MB。
-import * as pdfjs from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { aiExpandPaths, readFileBase64, readTextFile, type AiFileCandidate } from "../api";
-
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 export const MAX_CHARS = 120000;
 export const MAX_FILES = 60;
@@ -49,6 +45,7 @@ function imageMime(name: string): string {
 
 /** PDF 逐页抽文字（扫描件抽不到就如实说明） */
 async function pdfText(path: string): Promise<string> {
+  const pdfjs = await import("./pdfRuntime");
   const file = await readFileBase64(path, 96 * 1024 * 1024);
   const task = pdfjs.getDocument({ data: decodeBase64(file.data) });
   const doc = await task.promise;

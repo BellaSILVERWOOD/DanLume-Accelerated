@@ -9,6 +9,7 @@ import Pill from "../components/Pill.vue";
 import {
   examsImport,
   eventIndex,
+  eventsOn,
   eventSeriesDone,
   eventSetDone,
   homeworkMarkDone,
@@ -256,10 +257,13 @@ const weekColumns = computed(() =>
   })),
 );
 
+let calendarRead = 0;
 async function load() {
+  const read = ++calendarRead;
   const start = new Date(cursor.value.getFullYear(), cursor.value.getMonth() - 1, 1);
   const end = new Date(cursor.value.getFullYear(), cursor.value.getMonth() + 2, 0);
-  index.value = await eventIndex(iso(start), iso(end));
+  const result = await eventIndex(iso(start), iso(end));
+  if (read === calendarRead) index.value = result;
 }
 
 // ------------------------------------------------------------ 重要日（倒计时）
@@ -355,6 +359,23 @@ function openEdit(event: EventRow) {
   editorInitial.value = { ...event };
   editorOpen.value = true;
 }
+
+let calendarJump = 0;
+async function openDate(date: string, eventId?: number) {
+  const jump = ++calendarJump;
+  const [year, month, day] = date.split("-").map(Number);
+  const target = new Date(year, month - 1, day, 12);
+  if (iso(target) !== date) throw new Error("日程日期无效");
+  const occurrence = eventId === undefined ? undefined :
+    (await eventsOn(date)).find(row => row.id === eventId && row.date === date);
+  if (jump !== calendarJump) return;
+  if (eventId !== undefined && !occurrence) throw new Error("这条日程已变更，请重新选择");
+  select(target);
+  editorOpen.value = false;
+  if (occurrence) openEdit(occurrence);
+}
+
+defineExpose({ load, openDate });
 
 // 每分钟重读一次：过期日程会被「过期自动完成」勾掉（旧版 refresh_all 也是定时刷）
 let refreshTimer: number | null = null;
@@ -528,7 +549,7 @@ function today() {
 }
 function select(date: Date) {
   selected.value = date;
-  if (date.getMonth() !== cursor.value.getMonth()) {
+  if (date.getFullYear() !== cursor.value.getFullYear() || date.getMonth() !== cursor.value.getMonth()) {
     cursor.value = date;
   }
 }

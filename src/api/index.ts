@@ -1792,6 +1792,7 @@ export type EhallCard = {
   lines: string[];
   error: string;
   source: string;
+  status?: string | null;
   age_minutes: number;
 };
 
@@ -1806,6 +1807,7 @@ export async function ehallOpen(key: string): Promise<{
   ok: boolean;
   error: string;
   url?: string;
+  outcome?: "result" | "retired" | "needs_service" | "cancelled";
   /** 没有填过来源地址时，打开的是 eHall 首页（用户自己点进对应服务） */
   default?: boolean;
 }> {
@@ -2641,14 +2643,6 @@ export async function uisStatus(): Promise<UisState> {
     };
   }
   return invoke<UisState>("uis_status");
-}
-
-export async function uisLogin(
-  username: string,
-  password: string,
-): Promise<{ ok: boolean; username?: string; cookies?: number; has_castgc?: boolean; error?: string }> {
-  if (!isTauri) return { ok: false, error: "browser preview cannot login" };
-  return invoke("uis_login", { username, password });
 }
 
 export async function uisLogout(): Promise<{ ok: boolean }> {

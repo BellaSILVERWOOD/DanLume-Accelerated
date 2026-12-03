@@ -34,6 +34,8 @@ export interface NavItem {
 
 /** 请求切到哪一页（消费后置空）；类型跟着左导航走，别在这里抄一份 */
 export const pendingPage = ref<string | null>(null);
+/** 成功退出后由主界面收起原生导航并重新显示账号门。 */
+export const accountLoggedOut = ref(0);
 /** 请求用内置浏览器打开哪个地址（消费后置空） */
 export const pendingEmbedUrl = ref("");
 

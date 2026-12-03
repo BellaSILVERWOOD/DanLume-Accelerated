@@ -66,7 +66,9 @@ pub fn refresh_all(store: &Store) -> Value {
         // 空教室是「交互卡」：得先在空教室页里选好校区/教学楼再看结果，批量同步替不了它，
         // 而且通用解析会把结构化缓存（`rooms`）覆盖成一段碎文字。
         // 旧版 `ehall_bridge.INTERACTIVE_CARDS` 同样是跳过，不是抓。
-        if key == "empty_room" {
+        // 刷锻来自独立体育查询系统。用户在官方入口登录后由窗口读取个人考勤结果，
+        // eHall 通用会话不适用，也不能拿公告首页去刷新个人次数。
+        if key == "empty_room" || key == "sports" {
             continue;
         }
         let url = card_url(store, source_key);

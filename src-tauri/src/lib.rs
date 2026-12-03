@@ -2520,6 +2520,20 @@ async fn classroom_scrape(
 /// 真正干活的部分（命令与验收钩子共用）
 #[cfg(desktop)]
 fn open_grab(app: &tauri::AppHandle, key: &str) -> Result<serde_json::Value, String> {
+    if key == "sports" {
+        let label = "sports-query";
+        if let Some(window) = app.get_webview_window(label) {
+            window.set_focus().map_err(|err| err.to_string())?;
+        } else {
+            let url = ehall_grab::SPORTS_SOURCE.parse().map_err(|err| format!("体育查询地址无效：{err}"))?;
+            let window = tauri::WebviewWindowBuilder::new(app, label, tauri::WebviewUrl::External(url))
+                .title("刷锻次数 · 复旦体育管理综合查询系统")
+                .inner_size(1100.0, 820.0)
+                .build().map_err(|err| format!("打不开体育查询窗口：{err}"))?;
+            ehall_grab::monitor_sports_result(window);
+        }
+        return Ok(json!({ "ok": true, "url": ehall_grab::SPORTS_SOURCE, "default": false }));
+    }
     let store = get_store();
     let source_key = format!("ehall_json_{key}");
     let saved = store.setting(&source_key).unwrap_or_default();
@@ -2700,8 +2714,17 @@ fn embed_close_tab(kind: String, index: usize) -> serde_json::Value {
 
 /// 在 WebView2 里打开某张卡的数据页，页面加载完由注入脚本把正文回传（见 `ehall_ingest`）
 #[tauri::command]
-fn ehall_open(app: tauri::AppHandle, key: String) -> Result<serde_json::Value, String> {
-    open_grab(&app, &key)
+async fn ehall_open(app: tauri::AppHandle, key: String) -> Result<serde_json::Value, String> {
+    #[cfg(target_os = "ios")]
+    if key == "sports" {
+        let outcome = tauri_plugin_ios_shell::query_sports(&app, ehall_grab::SPORTS_QUERY).await?;
+        let updated = ehall_grab::record_sports_outcome(get_store(), &outcome)?;
+        if updated { let _ = app.emit_to("main", "sports-updated", ()); }
+        return Ok(json!({ "ok": true, "outcome": outcome["state"], "updated": updated }));
+    }
+    tauri::async_runtime::spawn_blocking(move || open_grab(&app, &key))
+        .await
+        .map_err(|err| format!("打不开查询窗口：{err}"))?
 }
 
 /// 注入脚本的回传口：解析正文并写缓存
@@ -2713,6 +2736,9 @@ fn ehall_ingest(
     state: State<'_, AppState>,
 ) -> serde_json::Value {
     let _ = &state;
+    if key == "sports" {
+        return json!({ "ok": false, "error": "请从体育查询窗口读取结果" });
+    }
     ehall_grab::store_cache(get_store(), &key, &url, &text)
 }
 
@@ -2725,6 +2751,9 @@ fn ehall_ingest_pasted(
     state: State<'_, AppState>,
 ) -> serde_json::Value {
     let _ = &state;
+    if key == "sports" {
+        return json!({ "ok": false, "error": "请在体育刷锻卡打开官方查询" });
+    }
     let store = get_store();
     let url = store
         .setting(&format!("ehall_json_{key}"))
@@ -3168,18 +3197,18 @@ fn ehall_cards(state: State<'_, AppState>) -> serde_json::Value {
     for (key, title, source_key) in specs {
         // 旧版只有一个总地址 ehall_url；v2 每张卡各有自己的键。这里做兜底：
         // 某张卡没填地址时用 ehall_url 顶上，不覆盖已经填好的。
-        let source = store
-            .setting(source_key)
-            .filter(|text| !text.trim().is_empty())
-            .or_else(|| {
-                store
-                    .setting("ehall_url")
-                    .filter(|text| !text.trim().is_empty())
-            })
-            .unwrap_or_default();
+        let source = if key == "sports" {
+            ehall_grab::SPORTS_SOURCE.to_owned()
+        } else {
+            store.setting(source_key)
+                .filter(|text| !text.trim().is_empty())
+                .or_else(|| store.setting("ehall_url").filter(|text| !text.trim().is_empty()))
+                .unwrap_or_default()
+        };
         let cache: Value = store
             .setting(&format!("ehall_cache_{key}"))
             .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
+            .filter(|cache| key != "sports" || ehall_grab::trusted_sports_cache(cache))
             .unwrap_or_else(|| json!({}));
         let mut ok = cache
             .get("ok")
@@ -3225,6 +3254,7 @@ fn ehall_cards(state: State<'_, AppState>) -> serde_json::Value {
             "lines": lines,
             "error": if !ok && error.is_empty() { "还没同步过".to_string() } else { error },
             "source": source,
+            "status": if key == "sports" { store.setting("ehall_sports_status") } else { None },
             "age_minutes": if at > 0 && now > at { ((now - at) / 60) as i64 } else { -1 },
         }));
     }
@@ -4413,14 +4443,10 @@ fn uis_status(state: State<'_, AppState>) -> serde_json::Value {
 }
 
 #[tauri::command]
-fn uis_login(
-    username: String,
-    password: String,
-    state: State<'_, AppState>,
-) -> serde_json::Value {
-    let _ = &state;
-    match crate::uis::login(get_store(), &username, &password) {
-        Ok(value) => value,
+async fn uis_login(app: tauri::AppHandle) -> serde_json::Value {
+    // 兼容旧客户端的命令名。账号密码由新版认证网页处理。
+    match open_uis_window(&app) {
+        Ok(()) => json!({ "ok": true, "pending": true }),
         Err(err) => json!({ "ok": false, "error": err }),
     }
 }
@@ -5716,7 +5742,10 @@ pub fn run() {
     spawn_notice_watcher();
     let _ = NaiveTime::from_hms_opt(9, 0, 0);
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "ios")]
+    let builder = builder.plugin(tauri_plugin_ios_shell::init());
+    builder
         .manage(AppState)
         .setup(|app| {
             // 服务器公告：登录后按 20 秒长轮询拉 /announcements，新公告走 danlume://announcement 事件

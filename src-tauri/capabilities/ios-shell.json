@@ -1,0 +1,12 @@
+{
+  "identifier": "ios-shell",
+  "description": "主窗口本地页面与 iOS 系统导航和日历通信",
+  "platforms": ["iOS"],
+  "webviews": ["main"],
+  "permissions": [
+    "ios-shell:allow-start",
+    "ios-shell:allow-select",
+    "ios-shell:allow-stop",
+    "ios-shell:allow-reply"
+  ]
+}

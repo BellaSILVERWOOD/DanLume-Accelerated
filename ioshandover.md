@@ -1,5 +1,10 @@
 # ioshandover.md · DanLume 的 macOS / iPad / iPhone 适配交接（给 Codex / GPT）
 
+**2026-12-03 更新**　iOS 首批原生迁移采用 UIKit。系统导航、按日查看和普通日程编辑在
+`src-tauri/plugins/ios-shell/ios/Sources/`，网页与原生容器的通信在 `src/lib/iosShell.ts`。
+登录、完整日历及其余已有页面继续共用主 WebView。下文 12 月 2 日的截图和 CSS 描述属于上一版网页界面。
+在 Mac 上首次构建后，按 `docs/superpowers/specs/2026-12-02-ios-native-calendar-design.md` 的验收项测试。
+
 > 写于 2026-12-02。读者是接手这件事的另一个 AI。目标：**把 DanLume 桌面端（Tauri 2 + Vue 3 + Rust）
 > 完整地跑到 macOS / iPad / iPhone 上，界面和交互按 Apple 规范来。**
 >

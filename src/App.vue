@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 应用外壳：标题栏 + 左导航 + 页面区 + 右栏（与旧版 main_window.py 的布局一致）
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import TitleBar from "./layout/TitleBar.vue";
 import SideNav, { type PageKey } from "./layout/SideNav.vue";
 import RightDock from "./layout/RightDock.vue";
@@ -24,13 +24,14 @@ import MailWatchToast from "./components/MailWatchToast.vue";
 import Mascot from "./components/Mascot.vue";
 import AnnouncementBanners from "./components/AnnouncementBanners.vue";
 import FirstRunGate from "./components/FirstRunGate.vue";
+import AiPanel from "./components/AiPanel.vue";
 import DocsPage from "./pages/DocsPage.vue";
-import Placeholder from "./pages/Placeholder.vue";
 import { apply as applyTheme, loadFromSettings } from "./theme";
-import { isTouch, isIPad, isPhone } from "./lib/platform";
+import { isTouch, isIPad, isPhone, isIOS } from "./lib/platform";
+import { startIosShell, selectIosRoute, stopIosShell, type IosRoute } from "./lib/iosShell";
 import { panelFullscreen, setPanelFullscreen } from "./layout/fullscreen";
 import { pendingMascot } from "./lib/mascotBus";
-import { pendingAiPrompt, pendingPage } from "./lib/appBus";
+import { accountLoggedOut, pendingAiPrompt, pendingPage } from "./lib/appBus";
 import { accountRefreshIdentity, accountState, bootInfo, courseCapability, eventsOn, focusStart, focusStatus, focusStop, mailAccountState, mascotOpen, onMascotSend, settingsAll, settingsSave, upcomingEvents, type UpcomingItem } from "./api";
 
 /**
@@ -60,6 +61,17 @@ onMounted(async () => {
  * 只有服务器连不上时，那道门里才给「先离线使用」的退路。
  */
 const needAccount = ref(false);
+const accountChecked = ref(false);
+const shellLoaded = ref(false);
+let initialIosRoute: IosRoute = "dashboard";
+const nativeActive = ref(false);
+const nativeRoute = ref<IosRoute>("dashboard");
+const nativePages = ref(new Set<PageKey>());
+const nativeAiVisited = ref(false);
+const dashboardPage = ref<InstanceType<typeof DashboardPage> | null>(null);
+const calendarPage = ref<InstanceType<typeof CalendarPage> | null>(null);
+const iosApp = isIOS && "__TAURI_INTERNALS__" in window;
+const showContent = computed(() => !iosApp || (accountChecked.value && !needAccount.value));
 
 /**
  * 看板娘悬浮球丢过来的东西（用户 2026-11-12）：文字/文件先存进 mascotBus，
@@ -96,6 +108,7 @@ onMounted(async () => {
     const all = await settingsAll();
     if ((all.values || {})["account_gate_skip"] === "1") {
       needAccount.value = false;
+      accountChecked.value = true;
       return;
     }
   } catch {
@@ -107,6 +120,7 @@ onMounted(async () => {
   } catch {
     needAccount.value = true; // 读不到本机状态也按「没账号」处理，交给门里判断
   }
+  accountChecked.value = true;
   await refreshCourseFlag();
 });
 // 选课：服务端下发 course_selection 能力（复旦账号）才显示这一项。
@@ -149,11 +163,7 @@ watch(courseEnabled, (on) => {
 // 别处（作业提醒卡片等）想让界面切到某一页时，走这条信箱
 watch(pendingPage, (value) => {
   if (!value) return;
-  current.value = value as PageKey;
-  if (!middleVisible.value) {
-    middleVisible.value = true;
-    void settingsSave({ sidebar_open: "1" });
-  }
+  navigate(value as PageKey);
   pendingPage.value = null;
 });
 // 文献页「发给 AI」：切到 AI 标签，把提问预填进输入框（复用 mascotBus 那条链路）
@@ -204,40 +214,6 @@ const dataDir = ref("");
 // 右栏默认标签（DANLUME_START_PAGE=ai 时直接开在 AI，方便验收截图）
 const dockTab = ref<"日程" | "AI" | "文献">("日程");
 
-const PLACEHOLDERS: Record<string, { title: string; subtitle: string; notes: string[] }> = {
-  mail: {
-    title: "邮箱",
-    subtitle: "收件箱 + 发件箱 + 工作汇报，登录一次就能收发",
-    notes: ["收件箱（IMAP 多账户、HTML 正文、内联图片、附件小卡）", "工作汇报：勾日程 + 传成果文件"],
-  },
-  homework: {
-    title: "作业",
-    subtitle: "内嵌 eLearning：读取课程、一键下载、打开本地文件、截止写入日程",
-    notes: ["「打开」按 本地索引 → 附件名 → 作业名 → 同课程周次编号 找文件"],
-  },
-  ehall: {
-    title: "eHall",
-    subtitle: "内嵌 eHall 网页，登录状态持久化",
-    notes: ["掉登录可在页面里补"],
-  },
-  classroom: {
-    title: "空教室",
-    subtitle: "选教学楼 →（可选）教室 / 时间 → 点「查看」，右边画出每间教室的占用情况",
-    notes: ["校区 → 教学楼 → 教室 三级联动，回车即查", "横向时间轴 + 悬停卡片 + 放大查看"],
-  },
-  lit: {
-    title: "文献库",
-    subtitle: "5 栏目录式管理：项目、星级、多选、自动概述、流程图、引用导出",
-    notes: ["复制 GB/T 7714 / BibTeX、导出 EndNote、打开 PDF"],
-  },
-  latex: {
-    title: "公式",
-    subtitle: "文档编辑器 + LaTeX：左写右预览，按钮式排版、矩阵、宏包勾选",
-    notes: ["重构版改用 WebView 里的 KaTeX 预览，比调 XeLaTeX 快一个量级"],
-  },
-};
-
-const pageMeta = computed(() => PLACEHOLDERS[current.value]);
 watch([middleVisible, dockVisible, middleWidth, agendaLimit, agendaDays, layoutSwapped], saveLayout);
 const today = computed(() => {
   const now = new Date();
@@ -304,27 +280,25 @@ async function loadShell() {
   } catch {
     // 读不到就用默认
   }
-  // 本地日期（toISOString 是 UTC，早上 8 点前会差一天）
-  const now = new Date();
-  const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-    now.getDate(),
-  ).padStart(2, "0")}`;
-  todayEvents.value = await eventsOn(key);
-  agenda.value = await upcomingEvents(agendaLimit.value);
   try {
     const info = await bootInfo();
     dataDir.value = info.data_dir;
     if (info.start_page) {
+      if (iosDestinationAvailable(info.start_page)) initialIosRoute = info.start_page as IosRoute;
       if (info.start_page === "ai") {
         dockVisible.value = true;
         dockTab.value = "AI";
       } else {
-        current.value = info.start_page as PageKey;
+        if (!iosApp || iosDestinationAvailable(info.start_page)) {
+          current.value = info.start_page as PageKey;
+        }
       }
     }
   } catch {
     dataDir.value = "";
   }
+  shellLoaded.value = true;
+  await refreshAgenda().catch(err => console.warn("日程摘要读取失败", err));
   try {
     const account = await mailAccountState();
     mailStatus.value = account.imap
@@ -338,6 +312,17 @@ async function loadShell() {
 }
 
 onMounted(loadShell);
+
+let agendaRead = 0;
+async function refreshAgenda() {
+  const read = ++agendaRead;
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const [rows, upcoming] = await Promise.all([eventsOn(date), upcomingEvents(agendaLimit.value)]);
+  if (read !== agendaRead) return;
+  todayEvents.value = rows;
+  agenda.value = upcoming;
+}
 
 // 吉祥物状态（旧版 mascot_* 四个键）
 const mascotOn = ref(false);
@@ -565,6 +550,10 @@ function toggleDock() {
 }
 
 function openAi() {
+  if (nativeActive.value) {
+    void selectWebDestination("ai");
+    return;
+  }
   dockVisible.value = true;
   dockTab.value = "AI";
 }
@@ -578,6 +567,10 @@ async function openMascot() {
   }
 }
 function navigate(key: PageKey) {
+  if (nativeActive.value) {
+    void selectWebDestination(key);
+    return;
+  }
   current.value = key;
   // 中栏被关掉时，点导航应该把中栏重新打开，否则点了没反应（用户会以为卡死）
   if (!middleVisible.value) {
@@ -588,8 +581,102 @@ function navigate(key: PageKey) {
   navOpen.value = false;
 }
 function openAgenda() {
-  current.value = "calendar";
+  navigate("calendar");
 }
+
+// UIKit hosts the same webview for every web destination. Retain a page's DOM only
+// after its first visit so switching tabs preserves drafts and scroll positions.
+function mountedPage(key: PageKey) {
+  return current.value === key || (nativeActive.value && nativePages.value.has(key));
+}
+
+function iosDestinationAvailable(key: string) {
+  return ["dashboard", "calendar", "mail", "notices", "memos", "homework",
+    "docs", "lit", "latex", "student", "settings", "ai"].includes(key);
+}
+
+function showNativeDestination(route: IosRoute) {
+  if (nativeRoute.value === "focus" && route !== "focus") focusFull.value = false;
+  nativeRoute.value = route;
+  navOpen.value = false;
+  if (route !== "focus") focusPick.value = false;
+  if (route === "calendar") return; // UIKit displays the day list above the web content.
+  if (route === "ai") {
+    nativeAiVisited.value = true;
+    return;
+  }
+  if (route === "focus") {
+    if (focus.value.active) focusFull.value = true;
+    else focusPick.value = true;
+    return;
+  }
+  const key = route === "fullCalendar" ? "calendar" : route;
+  current.value = key;
+  nativePages.value.add(key);
+}
+
+async function selectWebDestination(route: IosRoute) {
+  if (!showContent.value) return;
+  try {
+    await selectIosRoute(route);
+    if (nativeActive.value && showContent.value) showNativeDestination(route);
+  } catch (err) {
+    console.warn("系统导航切换失败", err);
+  }
+}
+
+async function showFullCalendar(date: string, eventId?: number) {
+  showNativeDestination("fullCalendar");
+  await nextTick();
+  if (!calendarPage.value) throw new Error("完整日历未打开");
+  await calendarPage.value.openDate(date, eventId);
+}
+
+function refreshCalendarViews() {
+  void Promise.allSettled([
+    refreshAgenda(),
+    dashboardPage.value?.refreshSchedule(),
+    calendarPage.value?.load(),
+  ]);
+}
+
+const mayStartIosShell = computed(() => iosApp && showContent.value && shellLoaded.value && !isMascotWindow.value);
+let shellGeneration = 0;
+watch(mayStartIosShell, async allowed => {
+  const generation = ++shellGeneration;
+  if (!allowed) {
+    nativeActive.value = false;
+    nativeAiVisited.value = false;
+    nativePages.value.clear();
+    await stopIosShell();
+    return;
+  }
+  const initial = initialIosRoute;
+  const started = await startIosShell(initial, {
+    navigate: showNativeDestination,
+    fullCalendar: showFullCalendar,
+    changed: refreshCalendarViews,
+  });
+  if (!started || generation !== shellGeneration) return;
+  nativeActive.value = true;
+  nativePages.value.add(current.value);
+  showNativeDestination(initial);
+}, { flush: "sync" });
+
+watch(accountLoggedOut, () => {
+  if (!iosApp) return;
+  needAccount.value = true;
+  initialIosRoute = "dashboard";
+  current.value = "dashboard";
+  dockVisible.value = false;
+  focusPick.value = false;
+  focusFull.value = false;
+});
+
+onUnmounted(() => {
+  ++shellGeneration;
+  if (iosApp) void stopIosShell();
+});
 
 // ---- 面板全屏（旧版 main_window.set_panel_fullscreen）：文档阅读器点「全屏」时
 // 收起标题栏 / 左导航 / 右栏，页面铺满整窗，Esc 退出。
@@ -608,7 +695,9 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
   <div class="shell" :class="{ 'panel-full': panelFull, 'is-touch': isTouch, 'is-ipad': isIPad, 'is-phone': isPhone, 'nav-open': navOpen }">
     <!-- 首次使用：先注册 / 登录服务器账号（注册完才放行） -->
     <FirstRunGate v-if="needAccount" @done="needAccount = false" />
+    <template v-if="showContent">
     <TitleBar
+      v-if="!nativeActive"
       v-show="!panelFull"
       :middle-visible="middleVisible"
       :dock-visible="dockVisible"
@@ -621,6 +710,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
     <div v-if="isTouch && navOpen" class="nav-backdrop" @click="navOpen = false" />
     <div class="workspace" :class="{ 'middle-off': !middleVisible, 'panel-full': panelFull }">
       <SideNav
+        v-if="!nativeActive"
         v-show="!panelFull"
         :current="current"
         :dock-tab="dockTab"
@@ -637,74 +727,69 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
       />
       <div
         class="main-column"
-        v-show="middleVisible"
-        :style="pinned && !panelFull ? { flex: '0 0 ' + middleWidth + 'px' } : {}"
+        v-show="nativeActive ? nativeRoute !== 'ai' : middleVisible"
+        :style="pinned && !panelFull && !nativeActive ? { flex: '0 0 ' + middleWidth + 'px' } : {}"
       >
         <!-- 服务器公告：warning / critical 级别在这里挂横幅，可关掉 -->
         <AnnouncementBanners />
-        <div v-if="current === 'dashboard'" class="page-scroll">
-          <DashboardPage @open-page="(key: string) => navigate(key as PageKey)" />
+        <div v-if="mountedPage('dashboard')" v-show="current === 'dashboard'" class="page-scroll">
+          <DashboardPage ref="dashboardPage" :native-shell="nativeActive" @open-page="(key: string) => navigate(key as PageKey)" />
         </div>
-        <div v-else-if="current === 'calendar'" class="page-scroll calendar-scroll">
-          <CalendarPage />
+        <div v-if="mountedPage('calendar')" v-show="current === 'calendar'" class="page-scroll calendar-scroll">
+          <CalendarPage ref="calendarPage" />
         </div>
-        <div v-else-if="current === 'mail'" class="page-scroll mailbox-scroll">
+        <div v-if="mountedPage('mail')" v-show="current === 'mail'" class="page-scroll mailbox-scroll">
           <MailPage />
         </div>
-        <div v-else-if="current === 'notices'" class="page-scroll">
+        <div v-if="mountedPage('notices')" v-show="current === 'notices'" class="page-scroll">
           <NoticesPage />
         </div>
-        <div v-else-if="current === 'memos'" class="page-scroll memos-scroll">
+        <div v-if="mountedPage('memos')" v-show="current === 'memos'" class="page-scroll memos-scroll">
           <MemosPage />
         </div>
-        <div v-else-if="current === 'docs'" class="page-scroll docs-scroll">
+        <div v-if="mountedPage('docs')" v-show="current === 'docs'" class="page-scroll docs-scroll">
           <DocsPage />
         </div>
-        <div v-else-if="current === 'homework'" class="page-scroll homework-scroll">
+        <div v-if="mountedPage('homework')" v-show="current === 'homework'" class="page-scroll homework-scroll">
           <HomeworkPage />
         </div>
-        <div v-else-if="current === 'ehall'" class="page-scroll ehall-scroll">
+        <div v-if="mountedPage('ehall')" v-show="current === 'ehall'" class="page-scroll ehall-scroll">
           <EhallPage />
         </div>
-        <div v-else-if="current === 'classroom'" class="page-scroll room-scroll">
+        <div v-if="mountedPage('classroom')" v-show="current === 'classroom'" class="page-scroll room-scroll">
           <RoomPage />
         </div>
-        <div v-else-if="current === 'course'" class="page-scroll course-scroll">
+        <div v-if="mountedPage('course')" v-show="current === 'course'" class="page-scroll course-scroll">
           <CoursePage />
         </div>
-        <div v-else-if="current === 'lit'" class="page-scroll lit-scroll">
+        <div v-if="mountedPage('lit')" v-show="current === 'lit'" class="page-scroll lit-scroll">
           <LitPage />
         </div>
-        <div v-else-if="current === 'latex'" class="page-scroll latex-scroll">
+        <div v-if="mountedPage('latex')" v-show="current === 'latex'" class="page-scroll latex-scroll">
           <LatexPage />
         </div>
-        <div v-else-if="current === 'student'" class="page-scroll">
+        <div v-if="mountedPage('student')" v-show="current === 'student'" class="page-scroll">
           <StudentWorkPage />
         </div>
-        <div v-else-if="current === 'settings'" class="page-scroll settings-scroll">
+        <div v-if="mountedPage('settings')" v-show="current === 'settings'" class="page-scroll settings-scroll">
           <SettingsPage />
-        </div>
-        <div v-else class="page-scroll">
-          <Placeholder
-            v-if="pageMeta"
-            :title="pageMeta.title"
-            :subtitle="pageMeta.subtitle"
-            :notes="pageMeta.notes"
-          />
         </div>
       </div>
       <div
-        v-if="middleVisible && dockVisible && !panelFull"
+        v-if="!nativeActive && middleVisible && dockVisible && !panelFull"
         class="splitter"
         @mousedown.prevent="startDrag"
       />
       <RightDock
-        v-if="dockVisible && !panelFull"
+        v-if="!nativeActive && dockVisible && !panelFull"
         :items="agenda"
         :initial-tab="dockTab"
         @tab="onDockTab"
         @open="openAgenda"
       />
+      <div v-if="nativeActive && nativeAiVisited" v-show="nativeRoute === 'ai'" class="native-ai">
+        <AiPanel />
+      </div>
     </div>
 <div
   v-if="focus.active && !focusFull"
@@ -763,7 +848,7 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
     <MailWatchToast />
     <!-- iPhone 底部标签栏：只有手机尺寸的设备显示，「更多」打开左侧抽屉 -->
     <BottomBar
-      v-if="isPhone && !panelFull"
+      v-if="isPhone && !panelFull && !nativeActive"
       :current="current"
       :dock-tab="dockTab"
       :dock-visible="dockVisible"
@@ -771,10 +856,18 @@ onUnmounted(() => window.removeEventListener("keydown", onFullscreenKey));
       @ai="openAi"
       @more="toggleNav"
     />
+    </template>
   </div>
 </template>
 
 <style scoped>
+.native-ai {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
 /* 面板全屏：标题栏 / 左导航 / 右栏都藏起来了，中栏铺满整窗 */
 .workspace.panel-full {
   gap: 0;

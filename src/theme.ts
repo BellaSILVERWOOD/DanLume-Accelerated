@@ -157,9 +157,11 @@ export function loadFromSettings(values: Record<string, string>): void {
   apply();
 }
 
-media.addEventListener("change", () => {
+function applySystemMode() {
   if (state.mode === "auto") apply();
-});
+}
+if (typeof media.addEventListener === "function") media.addEventListener("change", applySystemMode);
+else media.addListener(applySystemMode); // iOS 13 的 MediaQueryList 只提供旧监听接口
 
 watch(() => state.mode, apply);
 apply();

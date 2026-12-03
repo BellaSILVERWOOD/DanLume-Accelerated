@@ -71,6 +71,9 @@ sha2 = "0.10"
 base64 = "0.22"
 rand = "0.8"
 
+[target.'cfg(target_os = "ios")'.dependencies]
+tauri-plugin-ios-shell = { path = "plugins/ios-shell" }
+
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = [
   "Win32_Foundation",

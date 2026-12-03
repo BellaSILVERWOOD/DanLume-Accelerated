@@ -7,8 +7,128 @@ use serde_json::{json, Value};
 
 use crate::store::Store;
 
+pub const SPORTS_SOURCE: &str = "https://fdtyjw.fudan.edu.cn/sportscore/";
+pub const ID_ENTRY: &str = "https://id.fudan.edu.cn/";
+pub const SPORTS_QUERY: &str = include_str!("sports_query.js");
+const SPORTS_RETIRED: &str = "体育系统的学生登录入口已跳到旧版统一身份认证停服公告，本次未取得个人刷锻次数。";
+const SPORTS_NEEDS_SERVICE: &str = "体育系统仍显示学生登录页。请在新版统一身份认证应用大厅选择体育服务，再回查个人课外活动考勤。";
+
+pub fn sports_notice(url: &tauri::Url) -> bool {
+    url.scheme() == "https" && url.host_str() == Some("tac.fudan.edu.cn")
+        && url.port_or_known_default() == Some(443) && url.path() == "/thirds/tjb.act"
+}
+
+pub fn sports_page(url: &str) -> bool {
+    tauri::Url::parse(url).is_ok_and(|page| {
+        page.scheme() == "https" && page.host_str() == Some("fdtyjw.fudan.edu.cn")
+            && page.port_or_known_default() == Some(443)
+            && (page.path() == "/sportscore" || page.path().starts_with("/sportscore/"))
+    })
+}
+
+pub fn trusted_sports_cache(cache: &Value) -> bool {
+    cache["source"].as_str() == Some(SPORTS_SOURCE)
+        && cache["url"].as_str().is_some_and(sports_page)
+}
+
+#[cfg(desktop)]
+pub fn monitor_sports_result(window: tauri::WebviewWindow) {
+    use std::sync::{atomic::{AtomicBool, Ordering}, mpsc, Arc};
+    use std::time::Duration;
+    use tauri::{Emitter, Manager, WindowEvent};
+
+    // 顶层加载完成不代表同域框架里的个人考勤已加载完成。
+    let closed = Arc::new(AtomicBool::new(false));
+    let on_close = Arc::clone(&closed);
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Destroyed) { on_close.store(true, Ordering::Relaxed); }
+    });
+    let app = window.app_handle().clone();
+    std::thread::spawn(move || {
+        while !closed.load(Ordering::Relaxed) {
+            let Ok(url) = window.url() else { break };
+            let hub = url.origin().ascii_serialization() == "https://id.fudan.edu.cn" && url.path() == "/uc/";
+            if sports_page(url.as_str()) || sports_notice(&url) || hub {
+                let (tx, rx) = mpsc::sync_channel(1);
+                if window.eval_with_callback(SPORTS_QUERY, move |json| { let _ = tx.try_send(json); }).is_err() { break; }
+                let outcome = rx.recv_timeout(Duration::from_secs(3)).ok()
+                    .and_then(|text| serde_json::from_str::<Value>(&text).ok());
+                if let Some(result) = outcome {
+                    if record_sports_outcome(crate::get_store(), &result).is_ok_and(|updated| updated) {
+                        let _ = app.emit_to("main", "sports-updated", ());
+                        let _ = window.close();
+                        break;
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(1500));
+        }
+    });
+}
+
+pub fn record_sports_outcome(store: &Store, result: &Value) -> Result<bool, String> {
+    match result["state"].as_str() {
+        Some("needs_service") => {
+            if !result["url"].as_str().is_some_and(sports_page) {
+                return Err("体育登录页来源无效".into());
+            }
+            store.set_setting("ehall_sports_status", SPORTS_NEEDS_SERVICE).map_err(|e| e.to_string())?;
+        }
+        Some("retired") => {
+            if !result["url"].as_str().and_then(|u| tauri::Url::parse(u).ok()).as_ref().is_some_and(sports_notice) {
+                return Err("体育登录公告来源无效".into());
+            }
+            if store.setting("ehall_sports_status").as_deref() != Some(SPORTS_RETIRED) {
+                store.set_setting("ehall_sports_status", SPORTS_RETIRED).map_err(|e| e.to_string())?;
+            }
+        }
+        Some("result") => {
+            let url = result["url"].as_str().filter(|u| sports_page(u)).ok_or("体育结果来源无效")?;
+            let count = result["count"].as_u64().and_then(|v| u32::try_from(v).ok()).ok_or("体育结果缺少有效次数")?;
+            let saved = save_sports_count(store, url, format!("{count}次"));
+            if saved["ok"] != true { return Err(saved["error"].as_str().unwrap_or("无法保存刷锻次数").into()); }
+            store.set_setting("ehall_sports_status", "").map_err(|e| e.to_string())?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+fn sports_count(url: &str, text: &str) -> Option<String> {
+    if !sports_page(url) || text.contains("通知公告") || text.contains("出勤次数查询方式") {
+        return None;
+    }
+    let labels = ["课外活动考勤次数", "课外锻炼次数", "实际刷锻次数", "刷锻次数",
+                  "实际出勤次数", "有效锻炼次数", "有效出勤次数", "出勤次数"];
+    let exercise_result = text.lines().map(str::trim).any(|line| {
+        matches!(line, "课外活动考勤" | "我的课外活动考勤" | "课外锻炼考勤" | "个人刷锻记录")
+    });
+    let mut lines = text.lines().map(str::trim).filter(|line| !line.is_empty()).peekable();
+    while let Some(line) = lines.next() {
+        let Some(label) = labels.iter().find(|label| line.starts_with(**label)) else { continue };
+        if label.contains("出勤") && !exercise_result {
+            continue;
+        }
+        let rest = line[label.len()..].trim_start_matches(['：', ':', ' ', '\t']).trim();
+        let number = if rest.is_empty() { lines.peek().copied().unwrap_or("") } else { rest };
+        let digits = number.strip_suffix('次').unwrap_or(number).trim();
+        if !digits.is_empty() && digits.bytes().all(|c| c.is_ascii_digit()) {
+            if let Ok(value) = digits.parse::<u32>() {
+                return Some(format!("{value}次"));
+            }
+        }
+    }
+    None
+}
+
 /// DOM 文本 → 卡片内容。返回 (ok, value, lines, error)
 pub fn parse(key: &str, url: &str, text: &str) -> (bool, String, Vec<String>, String) {
+    if key == "sports" {
+        return match sports_count(url, text) {
+            Some(count) => (true, count, vec![], String::new()),
+            None => (false, String::new(), vec![], "请在体育管理综合查询系统登录，再打开个人课外活动考勤结果".into()),
+        };
+    }
     let lower_url = url.to_lowercase();
     if lower_url.contains("id.fudan.edu.cn") || lower_url.contains("/login") {
         return (false, String::new(), Vec::new(),
@@ -33,7 +153,6 @@ pub fn parse(key: &str, url: &str, text: &str) -> (bool, String, Vec<String>, St
     let value = match key {
         "card" => find_money(&compact),
         "library_people" => find_count(&compact, &["人"]).unwrap_or_default(),
-        "sports" => find_count(&compact, &["次", "公里", "km"]).unwrap_or_default(),
         _ => String::new(),
     };
     // 页面必须「像」这张卡。抓取窗口没填地址时会先落在 eHall 首页，
@@ -42,7 +161,6 @@ pub fn parse(key: &str, url: &str, text: &str) -> (bool, String, Vec<String>, St
     let label = match key {
         "card" => "校园卡余额",
         "bus" => "校车安排",
-        "sports" => "体育刷锻",
         "library_people" => "图书馆人数",
         "ehall_todo" => "eHall 通知",
         "empty_room" => "空教室",
@@ -51,7 +169,6 @@ pub fn parse(key: &str, url: &str, text: &str) -> (bool, String, Vec<String>, St
     let expects: &[&str] = match key {
         "card" => &["余额", "校园卡", "一卡通"],
         "bus" => &["校车", "班车", "时刻", "发车"],
-        "sports" => &["刷锻", "锻炼", "跑步", "里程"],
         "library_people" => &["在馆", "图书馆", "座位"],
         "ehall_todo" => &["通知", "待办", "消息"],
         "empty_room" => &["教室", "空闲"],
@@ -163,6 +280,13 @@ fn find_count(text: &str, units: &[&str]) -> Option<String> {
 ///   `ehall_json_<key>`，以后「同步 ehall」就能直接会话直连刷新，不用再打开窗口。
 pub fn store_cache(store: &Store, key: &str, url: &str, text: &str) -> Value {
     let (ok, value, lines, error) = parse(key, url, text);
+    // 体育系统首页是公共公告。只保存通过判定的个人次数，不落盘整页或登录跳转参数。
+    if key == "sports" {
+        if !ok {
+            return json!({ "ok": false, "error": error });
+        }
+        return save_sports_count(store, url, value);
+    }
     let existing_ok = store
         .setting(&format!("ehall_cache_{key}"))
         .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
@@ -203,6 +327,23 @@ pub fn store_cache(store: &Store, key: &str, url: &str, text: &str) -> Value {
     let _ = store.set_setting(&format!("ehall_cache_{key}"), &payload.to_string());
     let _ = store.set_setting(&format!("ehall_cache_at_{key}"), &now.to_string());
     payload
+}
+
+fn save_sports_count(store: &Store, url: &str, value: String) -> Value {
+    let mut page = tauri::Url::parse(url).expect("sports_page validated the URL");
+    page.set_query(None);
+    page.set_fragment(None);
+    let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map(|v| v.as_secs()).unwrap_or_default();
+    let payload = json!({ "ok": true, "value": value, "lines": [], "rows": [],
+        "source": SPORTS_SOURCE, "url": page.as_str(), "ts": ts });
+    match store.set_setting("ehall_cache_sports", &payload.to_string()) {
+        Ok(_) => {
+            let _ = store.set_setting("ehall_cache_at_sports", &ts.to_string());
+            payload
+        }
+        Err(err) => json!({ "ok": false, "error": err.to_string() }),
+    }
 }
 
 /// 注入到目标页面的脚本：等页面稳下来，把正文回传
@@ -279,6 +420,64 @@ mod tests {
         let (ok, _, _, error) = parse("card", "https://id.fudan.edu.cn/ac/#/index", "登录 请选择");
         assert!(!ok);
         assert!(error.contains("登录"));
+    }
+
+    #[test]
+    fn sports_requires_an_official_personal_count() {
+        let url = "https://fdtyjw.fudan.edu.cn/sportscore/";
+        assert_eq!(parse("sports", url, "课外活动考勤次数：0 次").1, "0次");
+        assert_eq!(parse("sports", url, "实际刷锻次数\t12").1, "12次");
+        assert_eq!(parse("sports", url, "课外活动考勤\n出勤次数：9次").1, "9次");
+        for text in ["通知公告\n出勤次数查询方式：1、查询地址", "通知公告\n出勤次数：30次", "体育课考勤\n出勤次数：2次", "跑步里程：12 公里",
+                     "刷锻标准为 30 次", "课外活动考勤次数：3.5 公里"] {
+            assert!(!parse("sports", url, text).0, "{text}");
+        }
+        assert!(!parse("sports", "https://ehall.fudan.edu.cn/", "实际刷锻次数：12 次").0);
+        assert!(!parse("sports", "https://fdtyjw.fudan.edu.cn/sportscore-extra/", "实际刷锻次数：12 次").0);
+    }
+
+    #[test]
+    fn sports_cache_keeps_only_verified_results_and_no_query_parameters() {
+        let store = Store::open_at(std::path::Path::new(":memory:")).unwrap();
+        let old = json!({"ok":true,"value":"22公里","url":"https://ehall.fudan.edu.cn/"});
+        assert!(!trusted_sports_cache(&old));
+        let page = format!("{SPORTS_SOURCE}attendance.aspx?session=example");
+        let good = store_cache(&store, "sports", &page, "课外活动考勤次数：12次");
+        assert!(trusted_sports_cache(&good));
+        assert_eq!(good["value"], "12次");
+        assert!(!good.to_string().contains("session"));
+        let bad = store_cache(&store, "sports", SPORTS_SOURCE, "通知公告");
+        assert_eq!(bad["ok"], false);
+        let stored: Value = serde_json::from_str(&store.setting("ehall_cache_sports").unwrap()).unwrap();
+        assert_eq!(stored, good);
+    }
+
+    #[test]
+    fn sports_query_outcomes_distinguish_zero_retirement_and_cancellation() {
+        let store = Store::open_at(std::path::Path::new(":memory:")).unwrap();
+        for outcome in [json!({"state":"waiting"}), json!({"state":"cancelled"})] {
+            assert!(!record_sports_outcome(&store, &outcome).unwrap());
+            assert!(store.setting("ehall_cache_sports").is_none());
+        }
+        for outcome in [
+            json!({"state":"result","url":SPORTS_SOURCE}),
+            json!({"state":"result","url":"https://example.org/","count":15}),
+            json!({"state":"result","url":SPORTS_SOURCE,"count":-1}),
+            json!({"state":"retired","url":SPORTS_SOURCE}),
+        ] {
+            assert!(record_sports_outcome(&store, &outcome).is_err());
+        }
+        let result = json!({"state":"result","url":SPORTS_SOURCE,"count":15});
+        assert!(record_sports_outcome(&store, &result).unwrap());
+        let saved = store.setting("ehall_cache_sports").unwrap();
+        let retired = json!({"state":"retired","url":"https://tac.fudan.edu.cn/thirds/tjb.act"});
+        assert!(record_sports_outcome(&store, &retired).unwrap());
+        assert_eq!(store.setting("ehall_cache_sports").unwrap(), saved);
+        assert_eq!(store.setting("ehall_sports_status").as_deref(), Some(SPORTS_RETIRED));
+        assert!(record_sports_outcome(&store, &json!({"state":"result","url":SPORTS_SOURCE,"count":0})).unwrap());
+        assert_eq!(store.setting("ehall_sports_status").as_deref(), Some(""));
+        let cache: Value = serde_json::from_str(&store.setting("ehall_cache_sports").unwrap()).unwrap();
+        assert_eq!(cache["value"], "0次");
     }
 
     #[test]

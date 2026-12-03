@@ -72,7 +72,6 @@ import {
   memoryUpdate,
   settingsAll,
   settingsSave,
-  uisLogin,
   proxySummary,
   mascotOpen,
   mascotClose,
@@ -365,7 +364,6 @@ const toolsOn = ref<Record<string, boolean>>({});
 const toolsGlobal = ref(true);
 const adminOpen = ref(false);
 // UIS 登录（旧版 uis_login.py）：学号读设置，密码只在本次登录时用
-const uisPwd = ref("");
 const uisBusy = ref(false);
 const uisMsg = ref("");
 const uisState = ref<{
@@ -728,28 +726,6 @@ async function refreshUis() {
     uisState.value = await uisStatus();
   } catch {
     uisState.value = null;
-  }
-}
-
-async function doUisLogin() {
-  if (uisBusy.value) return;
-  uisBusy.value = true;
-  uisMsg.value = "正在登录…";
-  try {
-    const result = await uisLogin(values["uis_username"] || "", uisPwd.value);
-    if (result.ok) {
-      uisMsg.value = `登录成功：${result.cookies} 个 cookie${
-        result.has_castgc ? "（含 CASTGC）" : "（没有 CASTGC，可能只是部分服务可用）"
-      }`;
-      uisPwd.value = "";
-    } else {
-      uisMsg.value = result.error || "登录失败";
-    }
-  } catch (err) {
-    uisMsg.value = String(err);
-  } finally {
-    uisBusy.value = false;
-    await refreshUis();
   }
 }
 
@@ -1130,12 +1106,11 @@ const cards: CardDef[] = [
   {
     key: "dashsrc",
     title: "eHall 数据来源",
-    subtitle: "每张卡的数据地址填一次（在 eHall 里打开对应服务，复制地址栏）",
+    subtitle: "刷锻次数使用复旦体育管理综合查询系统；其余服务可在这里填写地址",
     category: "仪表板",
     fields: [
       { label: "校园卡余额", kind: "text", key: "ehall_json_card", placeholder: "https://ecard.fudan.edu.cn/…" },
       { label: "校车安排", kind: "text", key: "ehall_json_bus" },
-      { label: "体育刷锻", kind: "text", key: "ehall_json_sports" },
       { label: "图书馆人数", kind: "text", key: "ehall_json_library_people" },
       { label: "我的 ehall 通知", kind: "text", key: "ehall_json_ehall_todo" },
       { label: "空教室查询", kind: "text", key: "ehall_json_empty_room" },
