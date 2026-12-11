@@ -68,6 +68,9 @@ pub fn config(store: &Store) -> Result<ImapConfig, String> {
     if host.trim().is_empty() || user.trim().is_empty() {
         return Err("还没配收件箱：设置 → 收件箱（IMAP）里填服务器和账号".to_string());
     }
+    if crate::outlook_imap::supported(&host, port) && crate::outlook_imap::linked(store, &user) {
+        return Ok(ImapConfig { host, port, user, password: String::new(), outlook: true });
+    }
     let encrypted = store
         .setting(&secret_key)
         .or_else(|| store.setting("imap_password"))
@@ -85,6 +88,7 @@ pub fn config(store: &Store) -> Result<ImapConfig, String> {
         port,
         user,
         password,
+        outlook: false,
     })
 }
 
@@ -130,9 +134,11 @@ pub struct ImapConfig {
     pub port: u16,
     pub user: String,
     pub password: String,
+    outlook: bool,
 }
 
 fn connect(
+    store: &Store,
     config: &ImapConfig,
 ) -> Result<imap::Session<native_tls::TlsStream<std::net::TcpStream>>, String> {
     let tls = TlsConnector::builder()
@@ -144,6 +150,12 @@ fn connect(
         &tls,
     )
     .map_err(|err| format!("连不上 IMAP 服务器（{}:{}）：{err}", config.host, config.port))?;
+    if config.outlook {
+        let access = crate::outlook_imap::access(store, &config.user)?;
+        let auth = crate::outlook_imap::Xoauth::new(&config.user, &access);
+        return client.authenticate("XOAUTH2", &auth)
+            .map_err(|_| "Outlook 登录未通过，请核对邮箱地址和 IMAP 权限或重新授权".into());
+    }
     let session = client
         .login(&config.user, &config.password)
         .map_err(|(err, _)| format!("IMAP 登录失败：{err}"))?;
@@ -258,7 +270,7 @@ fn pick_date_text(
 /// 拉最近 `limit` 封邮件的概要（不建缓存、不落盘）
 pub fn list_inbox(store: &Store, limit: usize) -> Result<Vec<MailSummary>, String> {
     let config = config(store)?;
-    let mut session = connect(&config)?;
+    let mut session = connect(store, &config)?;
     let mailbox = session
         .select("INBOX")
         .map_err(|err| format!("打开收件箱失败：{err}"))?;
@@ -312,7 +324,7 @@ fn numeric(value: &str) -> u64 {
 /// 拉一封邮件的完整内容：正文 HTML / 纯文本 + 附件落盘
 pub fn fetch_body(store: &Store, uid: &str) -> Result<MailBody, String> {
     let config = config(store)?;
-    let mut session = connect(&config)?;
+    let mut session = connect(store, &config)?;
     session
         .select("INBOX")
         .map_err(|err| format!("打开收件箱失败：{err}"))?;
@@ -1502,7 +1514,7 @@ pub fn sync_inbox(store: &Store, limit: usize) -> Result<serde_json::Value, Stri
     let config = config(store)?;
     let before = cached_count(store);
     let max_uid = max_cached_uid(store);
-    let mut session = connect(&config)?;
+    let mut session = connect(store, &config)?;
     session
         .select("INBOX")
         .map_err(|err| format!("打开收件箱失败：{err}"))?;

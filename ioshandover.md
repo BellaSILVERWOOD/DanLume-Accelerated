@@ -1,5 +1,12 @@
 # ioshandover.md · DanLume 的 macOS / iPad / iPhone 适配交接（给 Codex / GPT）
 
+**2026-12-11 更新**
+
+- 安全存储已接入 macOS 与 iOS 的 Security Framework。钥匙串保存随机 AES-256 密钥，SQLite 保存带随机 nonce 的 AES-GCM 密文。启动时以事务迁移旧凭据，钥匙串被锁时保留原记录，下次启动重试。Windows DPAPI 记录留给原设备解密。数据包导出会剥离登记的凭据。
+- 用 Windows Rust 工具链分别针对 `aarch64-apple-darwin`、`aarch64-apple-ios` 检查过独立的凭据模块和项目锁定的 IMAP、SMTP、TLS 依赖。测试密钥验证了重复保存、篡改检测和旧 SQLite 迁移。整机运行、系统钥匙串访问、签名和实际邮件 TLS 握手仍须在 Apple 设备验收。
+- `src-tauri/icons/ios/` 有 18 张已核对像素尺寸的 RGB 图标，源图沿用现有的 `icon-1024.png`。Mac 首次运行 `npx tauri ios init` 后，将这些 PNG 复制到 `src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/`，沿用初始化生成的 `Contents.json`。
+- 390px iPhone、820px iPad 的浏览器模拟已检查公式、通知、学生工作、文档、邮箱和文献库，均没有整页横向溢出。窄屏点开邮件后可以返回列表，宽屏 iPad 的邮件和文献详情与列表并排。真机安全区、横屏、WKWebView 和 UIKit 容器仍待验收。
+
 **2026-12-03 更新**　iOS 首批原生迁移采用 UIKit。系统导航、按日查看和普通日程编辑在
 `src-tauri/plugins/ios-shell/ios/Sources/`，网页与原生容器的通信在 `src/lib/iosShell.ts`。
 登录、完整日历及其余已有页面继续共用主 WebView。下文 12 月 2 日的截图和 CSS 描述属于上一版网页界面。
@@ -228,14 +235,11 @@ cd DanLume-v2\src-tauri; cargo test -- --test-threads=1   # 必须单线程：�
 ## 8. 还没做的（按优先级）
 
 1. **在 Mac 上编译**（§5）——最高优先级，可能暴露编译错误。
-2. **iOS 图标集**（`npx tauri icon`）。
-3. **iOS 上的邮件 TLS**：`lettre` 用的是 `native-tls`，在 iOS 上能否编译/运行未验证（见 §5 末尾）。
-4. **macOS 密码存储**：`secrets.rs` 在非 Windows 上仍是 `plain:` 明文存进 SQLite。建议接 Keychain
-   （需要签名 entitlement），**这一轮没动它**，因为会碰账号 token / SMTP 密码这条线。
-5. **手机端剩下的页面**：公式页（`LatexPage.vue`）、通知页（`NoticesPage.vue`）、学生工作页（`StudentWorkPage.vue`）
-   还没做手机排版专项；文档页（PDF 阅读器）没在手机尺寸下验证。
-6. **iPad 专属优化**：现在 iPad 复用「抽屉 + 浮层」这套手机规则。iPad 屏幕更宽，可以做分栏
-   （`UISplitViewController` 那种左列表右详情），现在是**详情覆盖列表**，体验一般。
+2. **iOS 图标集**已生成，首次在 Mac 初始化工程后按文首复制，交给 Xcode 验收。
+3. **iOS 上的邮件 TLS**：依赖已通过 iOS 目标类型检查，仍要验证最终链接与真机 TLS 握手。
+4. **macOS 密码存储**已接钥匙串，仍须实测签名应用的首次访问、重启解密、锁定与解锁。
+5. **手机端页面**已补公式、通知、学生工作、文档布局，仍须验证系统文件访问和软键盘。
+6. **iPad 分栏**已在宽屏邮件和文献页启用。仍须真机检查系统分屏、横屏和旋转。
 7. **安全区 / 横屏**：`env(safe-area-inset-*)` 已接；横屏标签栏已改矮。真机还没看。
 
 ---

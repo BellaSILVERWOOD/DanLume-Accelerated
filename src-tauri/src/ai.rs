@@ -86,10 +86,21 @@ fn active_profile_db(store: &Store) -> Option<(i64, String, String, String)> {
     rows.next()?.ok()
 }
 
-fn profile_key(store: &Store, profile_id: i64) -> String {
+fn is_local_endpoint(base: &str) -> bool {
+    tauri::Url::parse(base).ok().is_some_and(|url| {
+        matches!(url.scheme(), "http" | "https")
+            && matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"))
+            && url.username().is_empty() && url.password().is_none()
+    })
+}
+
+fn profile_key(store: &Store, profile_id: i64, base_url: &str) -> String {
     let encrypted = store
         .setting(&format!("llm_profile_key_{profile_id}"))
-        .or_else(|| store.setting("llm_api_key"))
+        .or_else(|| {
+            // 单配置沿用自身密钥。本地多配置不得借用云端旧密钥。
+            if profile_id == 0 || !is_local_endpoint(base_url) { store.setting("llm_api_key") } else { None }
+        })
         .unwrap_or_default();
     if encrypted.is_empty() {
         return String::new();
@@ -101,15 +112,17 @@ fn profile_key(store: &Store, profile_id: i64) -> String {
 pub fn config_state(store: &Store) -> Value {
     match active_profile(store) {
         Some((id, name, base_url, model)) => {
-            let key = profile_key(store, id);
+            let key = profile_key(store, id, &base_url);
+            let ready = !key.is_empty() || is_local_endpoint(&base_url);
             json!({
-                "ok": !key.is_empty(),
+                "ok": ready,
                 "id": id,
                 "name": name,
                 "base_url": base_url,
                 "model": model,
                 "has_key": !key.is_empty(),
-                "error": if key.is_empty() {
+                "key_optional": is_local_endpoint(&base_url),
+                "error": if !ready {
                     "这套配置还没填 API Key（设置 → AI）"
                 } else {
                     ""
@@ -154,10 +167,11 @@ pub fn profiles(store: &Store) -> Vec<Value> {
     };
     rows.into_iter()
         .map(|(id, name, base_url, model)| {
-            let has_key = !profile_key(store, id).is_empty();
+            let has_key = !profile_key(store, id, &base_url).is_empty();
             json!({
                 "id": id, "name": name, "base_url": base_url, "model": model,
                 "has_key": has_key,
+                "key_optional": is_local_endpoint(&base_url),
             })
         })
         .collect()
@@ -581,20 +595,12 @@ fn post_stream(
         payload["tools"] = list.clone();
         payload["tool_choice"] = json!("auto");
     }
-    let agent = crate::net::with_proxy(
-     ureq::AgentBuilder::new()
-        .timeout(std::time::Duration::from_secs(300))
-        .user_agent("DanLume/2.0"),
-     crate::get_store(),
-     &url,
- )
- .build();
-    let response = match agent
+    let agent = chat_agent(store, &url, 300);
+    let request = agent
         .post(&url)
         .set("Content-Type", "application/json")
-        .set("Accept", "text/event-stream")
-        .set("Authorization", &format!("Bearer {key}"))
-        .send_string(&payload.to_string())
+        .set("Accept", "text/event-stream");
+    let response = match authorize(request, &key).send_string(&payload.to_string())
     {
         Ok(value) => value,
         Err(ureq::Error::Status(code, response)) => {
@@ -868,8 +874,8 @@ fn endpoint(store: &Store) -> Result<(String, String, String), String> {
     let Some((id, _name, base_url, model)) = active_profile(store) else {
         return Err("还没有 AI 配置：设置 → AI（API 服务）里填一次".to_string());
     };
-    let key = profile_key(store, id);
-    if key.is_empty() {
+    let key = profile_key(store, id, &base_url);
+    if key.is_empty() && !is_local_endpoint(&base_url) {
         return Err("这套配置还没填 API Key（设置 → AI）".to_string());
     }
     if base_url.trim().is_empty() {
@@ -884,6 +890,21 @@ fn endpoint(store: &Store) -> Result<(String, String, String), String> {
         format!("{base}/v1/chat/completions")
     };
     Ok((url, key, model))
+}
+
+fn authorize(request: ureq::Request, key: &str) -> ureq::Request {
+    if key.is_empty() { request } else { request.set("Authorization", &format!("Bearer {key}")) }
+}
+
+fn chat_agent(store: &Store, url: &str, timeout_secs: u64) -> ureq::Agent {
+    let builder = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(timeout_secs))
+        .user_agent("DanLume/2.0");
+    if is_local_endpoint(url) {
+        builder.try_proxy_from_env(false).redirects(0).build()
+    } else {
+        crate::net::with_proxy(builder, store, url).build()
+    }
 }
 
 fn post(
@@ -903,19 +924,9 @@ fn post(
         payload["tools"] = list.clone();
         payload["tool_choice"] = json!("auto");
     }
-    let agent = crate::net::with_proxy(
-     ureq::AgentBuilder::new()
-        .timeout(std::time::Duration::from_secs(180))
-        .user_agent("DanLume/2.0"),
-     crate::get_store(),
-     &url,
- )
- .build();
-    let response = agent
-        .post(&url)
-        .set("Content-Type", "application/json")
-        .set("Authorization", &format!("Bearer {key}"))
-        .send_string(&payload.to_string());
+    let agent = chat_agent(store, &url, 180);
+    let request = agent.post(&url).set("Content-Type", "application/json");
+    let response = authorize(request, &key).send_string(&payload.to_string());
     let response = match response {
         Ok(value) => value,
         Err(ureq::Error::Status(code, response)) => {
@@ -1079,6 +1090,53 @@ pub fn delete_session(store: &Store, id: i64) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keyless_local_endpoint_requires_exact_loopback_host() {
+        assert!(is_local_endpoint("http://127.0.0.1:8080/v1"));
+        assert!(is_local_endpoint("http://[::1]/v1"));
+        assert!(!is_local_endpoint("https://localhost.example.org/v1"));
+        assert!(!is_local_endpoint("http://127.0.0.1@example.org/v1"));
+        assert!(!is_local_endpoint("file://localhost/model"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn local_profile_chats_without_sending_a_legacy_cloud_key() {
+        use std::io::{BufRead, BufReader, Read, Write};
+        let server = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let base = format!("http://{}/v1", server.local_addr().unwrap());
+        let store = Store::open_at(std::path::Path::new(":memory:")).unwrap();
+        store.set_setting("llm_api_key", &crate::secrets::protect("synthetic-legacy-key").unwrap()).unwrap();
+        let id = save_profile(&store, 0, "本地模型", &base, "fixture-model").unwrap();
+        store.set_setting("ai_profile", &id.to_string()).unwrap();
+        assert_eq!(config_state(&store)["ok"], true);
+        assert_eq!(config_state(&store)["has_key"], false);
+        let worker = std::thread::spawn(move || {
+            let (mut socket, _) = server.accept().unwrap();
+            let mut reader = BufReader::new(&socket);
+            let mut first = String::new();
+            reader.read_line(&mut first).unwrap();
+            assert!(first.starts_with("POST /v1/chat/completions "));
+            let mut length = 0;
+            for line in (&mut reader).lines() {
+                let line = line.unwrap().to_lowercase();
+                if line.is_empty() { break; }
+                assert!(!line.starts_with("authorization:"));
+                if let Some(n) = line.strip_prefix("content-length:") {
+                    length = n.trim().parse().unwrap();
+                }
+            }
+            let mut payload = vec![0; length];
+            reader.read_exact(&mut payload).unwrap();
+            assert_eq!(serde_json::from_slice::<Value>(&payload).unwrap()["model"], "fixture-model");
+            let body = r#"{"choices":[{"message":{"content":"OK"}}]}"#;
+            write!(socket, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+        });
+        let messages = [json!({"role":"user","content":"hello"})];
+        assert_eq!(chat(&store, &messages, None).unwrap(), "OK");
+        worker.join().unwrap();
+    }
 
     /// 真数据用例：数据来自临时副本（见 `crate::testdata`），不碰用户的真实库。
     fn real_store() -> Store {

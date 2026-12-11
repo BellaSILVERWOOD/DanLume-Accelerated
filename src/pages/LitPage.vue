@@ -503,6 +503,7 @@ const project = ref("");
 const starsMin = ref(0);
 const keyword = ref("");
 const selectedId = ref<number | null>(null);
+const detailOpen = ref(false);
 const message = ref("");
 const selected = computed(
   () => items.value.find((item) => item.id === selectedId.value) || items.value[0] || null,
@@ -622,6 +623,7 @@ async function selectSemantic(hit: { id: number }) {
     await load();
   }
   selectedId.value = hit.id;
+  detailOpen.value = true;
 }
 
 // ---- 下载 PDF（J1-2，对应旧版 lit.download_pdf）----
@@ -1384,7 +1386,7 @@ onMounted(async () => {
           :key="paper.id"
           class="row"
           :class="{ on: selected?.id === paper.id }"
-          @click="selectedId = paper.id"
+          @click="selectedId = paper.id; detailOpen = true"
         >
           <span
             v-if="paper.color"
@@ -1410,7 +1412,8 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="detail">
+      <div class="detail" :class="{ 'compact-detail': detailOpen && selected }">
+        <button class="ios-detail-back" @click="detailOpen = false">返回文献列表</button>
         <template v-if="selected">
           <div class="detail-head">
             <IconBadge glyph="DOCUMENT" :tone="selected.stars >= 3 ? 'rose' : 'sky'" :size="30" />

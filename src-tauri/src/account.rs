@@ -1139,7 +1139,8 @@ mod tests {
         // 明文永远不该出现在 settings 里（DPAPI 前缀；非 Windows 是 plain:，也算加密分支）
         let raw = store.setting(TOKEN_KEY).unwrap();
         assert!(!raw.contains("access-abc"), "token 不该明文存：{raw}");
-        assert!(raw.starts_with("dpapi:") || raw.starts_with("b64:") || raw.starts_with("plain:"));
+        assert!(raw.starts_with("dpapi:") || raw.starts_with("b64:") || raw.starts_with("plain:")
+            || raw.starts_with(secrets::APPLE_PREFIX));
         assert_eq!(token(&store), "access-abc");
         assert_eq!(refresh_token(&store), "refresh-xyz");
         assert!(logged_in(&store));

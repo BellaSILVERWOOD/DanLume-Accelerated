@@ -166,7 +166,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page notices-page">
     <div class="page-head">
       <div class="titles">
         <h1 class="h1">通知</h1>

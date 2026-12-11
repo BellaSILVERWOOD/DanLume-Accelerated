@@ -104,13 +104,11 @@ pub fn join_class(class_id: &str) -> Result<Value, String> {
 pub fn leave_class(class_id: &str) -> Result<Value, String> {
     let store = crate::get_store();
     let value = crate::account::delete_json_auth(&store, &format!("/api/v1/classes/{class_id}"))
-        .or_else(|_| {
-            // 服务器不一定支持 DELETE，退化成「本地不再显示」
-            Ok::<Value, crate::account::ApiError>(json!({ "ok": true }))
-        })
         .map_err(|err| err.to_string())?;
-    let _ = store.set_setting("class_id", "");
-    let _ = store.class_events_replace(class_id, &[]);
+    store.class_events_replace(class_id, &[]).map_err(|err| err.to_string())?;
+    if store.setting("class_id").as_deref() == Some(class_id) {
+        store.set_setting("class_id", "").map_err(|err| err.to_string())?;
+    }
     Ok(value)
 }
 

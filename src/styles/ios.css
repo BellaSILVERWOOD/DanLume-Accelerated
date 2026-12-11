@@ -685,7 +685,7 @@ html[data-platform="ios"] #app .shell .mailbox-scroll .list .row.on {
 html[data-platform="ios"] #app .shell .mailbox-scroll .preview {
   display: none;
 }
-html[data-platform="ios"] #app .shell .mailbox-scroll:has(.list .row.on) .preview {
+html[data-platform="ios"] #app .shell .mailbox-scroll .preview.compact-detail {
   display: flex;
   position: fixed;
   inset: 0;
@@ -750,7 +750,7 @@ html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .list .row.o
 html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .detail {
   display: none;
 }
-html[data-platform="ios"] #app .shell .lit-scroll:has(.list .row.on) > .page > .body > .detail {
+html[data-platform="ios"] #app .shell .lit-scroll > .page > .body > .detail.compact-detail {
   display: flex;
   position: fixed;
   inset: 0;
@@ -850,6 +850,115 @@ html[data-platform="ios"] .month-grid .day-cell {
   min-height: 52px;
   padding: 3px 4px;
   gap: 1px;
+}
+
+.ios-detail-back {
+  display: none;
+}
+html[data-platform="ios"] #app .shell .compact-detail > .ios-detail-back {
+  display: block;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: inherit;
+}
+
+/* iPad 分屏时按当前宽度切回单栏。 */
+@media (min-width: 760px) {
+  html[data-platform="ios"] #app .shell.is-ipad :is(.mailbox-scroll, .lit-scroll) > .page > .body {
+    display: grid;
+    grid-template-columns: minmax(220px, 35%) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    margin: 0 16px 20px;
+  }
+  html[data-platform="ios"] #app .shell.is-ipad :is(.mailbox-scroll, .lit-scroll) > .page > .body > .list {
+    margin: 0;
+    min-width: 0;
+  }
+  html[data-platform="ios"] #app .shell.is-ipad :is(.mailbox-scroll, .lit-scroll) > .page > .body > :is(.preview, .detail) {
+    display: flex;
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-height: 74vh;
+    overflow: auto;
+    padding: 12px;
+    margin: 0;
+    background: var(--bg-card);
+    border-radius: var(--radius-card);
+  }
+  html[data-platform="ios"] #app .shell.is-ipad .compact-detail > .ios-detail-back {
+    display: none;
+  }
+}
+
+@media (max-width: 759px) {
+  html[data-platform="ios"] #app .shell :is(.latex-scroll, .docs-scroll) {
+    display: block;
+    overflow-y: auto;
+  }
+  html[data-platform="ios"] #app .shell :is(.latex-scroll, .docs-scroll) > .page:not(.full),
+  html[data-platform="ios"] #app .shell :is(.notices-page, .student-work) {
+    height: auto;
+    min-width: 0;
+  }
+  html[data-platform="ios"] #app .shell :is(.latex-scroll, .docs-scroll) > .page:not(.full) > .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 12px;
+  }
+  html[data-platform="ios"] #app .shell .docs-scroll .side {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  html[data-platform="ios"] #app .shell .docs-scroll .side-row {
+    flex: 0 0 145px;
+  }
+  html[data-platform="ios"] #app .shell .docs-scroll .side :is(.side-title, .side-foot) {
+    flex: 0 0 80px;
+  }
+  html[data-platform="ios"] #app .shell .docs-scroll .rows {
+    max-height: 42vh;
+  }
+  html[data-platform="ios"] #app .shell .docs-scroll .page:not(.full) .preview {
+    width: auto;
+    min-width: 0;
+    height: 65vh;
+  }
+  html[data-platform="ios"] #app .shell .latex-scroll .pane {
+    min-height: 42vh;
+    overflow-x: auto;
+  }
+  html[data-platform="ios"] #app .shell .latex-scroll .toolbar {
+    margin: 0 12px;
+  }
+  html[data-platform="ios"] #app .shell .latex-scroll .toolbar > .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  html[data-platform="ios"] #app .shell .latex-scroll .toolbar > .row > * {
+    flex-shrink: 0;
+  }
+  html[data-platform="ios"] #app .shell :is(.latex-scroll, .docs-scroll, .notices-page, .student-work) :is(.page-head, .pane-head, .preview-head, .list-head, .server-head, .board-head, .editor-head, .raw-row, .contacts .bar, .contacts .row-item) {
+    flex-wrap: wrap;
+  }
+  html[data-platform="ios"] #app .shell .notices-page > :is(.filter, .server, .list) {
+    margin-inline: 12px;
+  }
+  html[data-platform="ios"] #app .shell .notices-page .search {
+    width: 100%;
+  }
+  html[data-platform="ios"] #app .shell .student-work :is(.row2, .contacts .grid) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-platform="ios"] #app .shell .student-work .contacts .grid label.wide {
+    grid-column: 1;
+  }
 }
 
 /* ---- 9. 触屏通用 ---- */

@@ -222,7 +222,7 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="page">
+  <div class="page student-work">
     <div class="page-head">
       <div class="titles">
         <h1 class="h1">学生工作</h1>

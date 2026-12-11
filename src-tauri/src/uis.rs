@@ -614,8 +614,8 @@ mod tests {
         save_session(&store, &jar, "26303050178").unwrap();
 
         let raw = store.setting(SESSION_KEY).unwrap_or_default();
-        println!("存的密文前缀：{}", &raw[..raw.len().min(12)]);
-        assert!(raw.starts_with("dpapi:") || raw.starts_with("b64:"), "必须加密后存");
+        assert!(raw.starts_with("dpapi:") || raw.starts_with("b64:")
+            || raw.starts_with(crate::secrets::APPLE_PREFIX), "必须加密后存");
         assert!(!raw.contains("TGT-xyz"), "明文不能出现在库里");
 
         let back = load_session(&store).expect("会话读不出来");

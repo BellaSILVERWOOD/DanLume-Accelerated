@@ -4,6 +4,9 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import Card from "../components/Card.vue";
 import SoftButton from "../components/SoftButton.vue";
+import LocalModelSettings from "../components/LocalModelSettings.vue";
+import { isTauri } from "../api";
+const showLocalModel = isTauri && /Windows/i.test(navigator.userAgent);
 import { invoke } from "@tauri-apps/api/core";
 import {
   campusState,
@@ -15,13 +18,15 @@ import {
   classLeave,
   classSync,
   commerceEntitlement,
+  commerceSchools,
   commerceSupport,
 } from "../api";
-import type { ClassEvent } from "../api";
+import type { ClassEvent, SchoolOption } from "../api";
 import IconBadge from "../components/IconBadge.vue";
 import AdminPanel from "../components/AdminPanel.vue";
 import AccountPanel from "../components/AccountPanel.vue";
 import ContactsPanel from "../components/ContactsPanel.vue";
+import OutlookInboxAuth from "../components/OutlookInboxAuth.vue";
 import Pill from "../components/Pill.vue";
 import {
   ACCENTS,
@@ -446,6 +451,39 @@ async function loadCommerce() {
   commerce.billing = ent.billing_enabled === true;
 }
 
+const schools = ref<SchoolOption[]>([]);
+const schoolBusy = ref(true);
+const schoolError = ref("");
+const selectedSchool = computed(() => schools.value.find(s => s.id === values.school_id));
+
+async function loadSchools() {
+  schoolBusy.value = true;
+  schoolError.value = "";
+  try {
+    schools.value = await commerceSchools();
+  } catch {
+    schoolError.value = "学校列表读取失败，可点击「重新读取」重试。";
+  } finally {
+    schoolBusy.value = false;
+  }
+}
+
+async function chooseSchool(event: Event) {
+  const select = event.target as HTMLSelectElement;
+  const id = select.value;
+  schoolBusy.value = true;
+  schoolError.value = "";
+  try {
+    await setSetting("school_id", id);
+    values.school_id = id;
+  } catch {
+    select.value = values.school_id || "";
+    schoolError.value = "学校选择保存失败，请重试。";
+  } finally {
+    schoolBusy.value = false;
+  }
+}
+
 async function sendFeedback() {
   if (commerce.busy) return;
   commerce.busy = true;
@@ -487,7 +525,9 @@ const CAMPUS_LABELS: Record<string, string> = {
 
 async function loadCampus() {
   const state = await campusState();
-  campus.status = state.campus_status || "none";
+  campus.status = state.campus_status === "pending" && !state.verification
+    ? "none"
+    : state.campus_status || "none";
 }
 
 async function pickCampusImage(event: Event) {
@@ -568,11 +608,21 @@ async function joinClassroom() {
   classroom.message = result.role === "admin" ? "已加入，你是管理员" : "已加入";
   classroom.input = "";
   await loadClassroom();
-  await loadCampus();
 }
 
 async function leaveClassroom() {
-  await classLeave(classroom.classId);
+  if (classroom.busy) return;
+  classroom.busy = true;
+  classroom.error = "";
+  classroom.message = "";
+  try {
+    await classLeave(classroom.classId);
+  } catch (err) {
+    classroom.error = `退出班级失败：${String(err)}`;
+    return;
+  } finally {
+    classroom.busy = false;
+  }
   classroom.classId = "";
   classroom.role = "";
   classroom.today = [];
@@ -1007,6 +1057,13 @@ function selectProfile(profile: AiProfile) {
   refreshAi();
 }
 
+async function selectLocalModel(id: number) {
+  values["ai_profile"] = String(id);
+  drafts["__profile_key__"] = "";
+  aiEdit.name = "";
+  await refreshAi();
+}
+
 function newProfile() {
   aiEdit.name = "新配置";
   aiEdit.base_url = "https://api.deepseek.com/v1";
@@ -1077,7 +1134,7 @@ const cards: CardDef[] = [
   {
     key: "commerce",
     title: "权益与反馈",
-    subtitle: "当前套餐 / 可用能力；有问题或建议可以直接留言（会转发到客服邮箱）",
+    subtitle: "学校选择、学生认证、账号权益与问题反馈",
     category: "其他",
     fields: [],
     actions: [],
@@ -1354,8 +1411,6 @@ const cards: CardDef[] = [
       { label: "记住这台设备", kind: "switch", key: "remember_device" },
       { label: "登录有效期（天）", kind: "text", key: "session_days", placeholder: "30" },
       { label: "到期后要重新输密码", kind: "switch", key: "relogin_on_expire" },
-      { label: "修改密码：旧密码", kind: "password", secret: "__old_password__" },
-      { label: "修改密码：新密码", kind: "password", secret: "__new_password__" },
     ],
     actions: ["save"],
   },
@@ -1458,6 +1513,7 @@ async function load() {
   const result = await settingsAll();
   for (const [key, value] of Object.entries(result.values)) values[key] = value;
   secrets.value = result.secrets;
+  await Promise.all([loadSchools(), loadCampus()]);
   await refreshAi();
 }
 
@@ -1800,12 +1856,28 @@ async function refreshAdminFlag() {
 
           <template v-if="card.key === 'commerce'">
             <div class="field">
+              <label for="school-choice" class="label">学校选择</label>
+              <select id="school-choice" class="text-input" :disabled="schoolBusy"
+                :value="values.school_id || ''" @change="chooseSchool">
+                <option value="">未选择</option>
+                <option v-if="values.school_id && !selectedSchool && values.school_id !== 'other'" :value="values.school_id">
+                  {{ values.school_id }}（上次选择）
+                </option>
+                <option v-for="s in schools" :key="s.id" :value="s.id">{{ s.name }}</option>
+                <option v-if="!schools.some(s => s.id === 'other')" value="other">其他学校</option>
+              </select>
+              <div v-if="selectedSchool?.ready" class="hint">{{ selectedSchool.name }}已接入校内服务，具体权限以登录账号为准。</div>
+              <div v-else-if="selectedSchool || values.school_id === 'other'" class="hint">日程和文献可用，所选学校的校内服务暂未开放。</div>
+              <div v-else class="hint">选择学校可查看适配情况，选择结果保存在本机。</div>
+              <div v-if="schoolError" class="err" role="alert">{{ schoolError }}</div>
+            </div>
+            <div class="field">
               <div class="label">学生认证</div>
               <div class="hint">当前状态：{{ CAMPUS_LABELS[campus.status] || campus.status }}</div>
-              <template v-if="campus.status === 'pending' || campus.status === 'none' || campus.status === 'rejected'">
+              <template v-if="campus.status === 'none' || campus.status === 'rejected'">
                 <div class="hint">
                   其他高校的同学请用本校 edu.cn 邮箱注册，然后上传校园卡或录取通知书的照片；
-                  管理员确认后，校内能力（导入 cookie、课表、eLearning）才会开放。
+                  管理员审核学生身份。可用的校内服务取决于学校适配情况和账号权益。
                 </div>
                 <input v-model="campus.school" class="text-input" placeholder="学校（如 上海交通大学）" />
                 <div class="row-actions">
@@ -1825,9 +1897,9 @@ async function refreshAdminFlag() {
                     {{ campus.busy ? "提交中…" : "提交认证" }}
                   </SoftButton>
                 </div>
-                <div v-if="campus.message" class="hint">{{ campus.message }}</div>
-                <div v-if="campus.error" class="err">{{ campus.error }}</div>
               </template>
+              <div v-if="campus.message" class="hint">{{ campus.message }}</div>
+              <div v-if="campus.error" class="err">{{ campus.error }}</div>
             </div>
 
             <div class="field">
@@ -2114,6 +2186,7 @@ async function refreshAdminFlag() {
           </template>
 
           <template v-else-if="card.key === 'llm'">
+            <LocalModelSettings v-if="showLocalModel" @activated="selectLocalModel" />
             <div class="field">
               <div class="label">配置列表（存旧库 llm_profiles）</div>
               <div class="profile-list">
@@ -2127,8 +2200,8 @@ async function refreshAdminFlag() {
                   <span class="pname">{{ profile.name || `配置 ${profile.id}` }}</span>
                   <span class="pmodel">{{ profile.model }}</span>
                   <Pill
-                    :text="profile.has_key ? '已填 Key' : '没填 Key'"
-                    :color="profile.has_key ? 'var(--success)' : 'var(--danger)'"
+                    :text="profile.has_key ? '已填 Key' : profile.key_optional ? '本机免 Key' : '没填 Key'"
+                    :color="profile.has_key || profile.key_optional ? 'var(--success)' : 'var(--danger)'"
                     :font-size="10.5"
                   />
                 </button>
@@ -2404,6 +2477,9 @@ async function refreshAdminFlag() {
               </div>
             </div>
           </template>
+
+          <OutlookInboxAuth v-if="card.key === 'imap' && values.imap_host?.trim().toLowerCase() === 'outlook.office365.com'"
+            :key="values.imap_user" :user="values.imap_user || ''" />
 
           <!-- 使用上报（J2-16）：状态 + 立刻上报一次 -->
           <template v-if="card.key === 'usage'">

@@ -319,6 +319,10 @@ pub struct SyncRow {
     pub remind_minutes: Option<i64>,
     pub color: String,
     pub done: bool,
+    pub repeat: String,
+    pub repeat_until: String,
+    pub done_dates: String,
+    pub repeat_skip: String,
     pub updated_at: String,
 }
 
@@ -888,7 +892,8 @@ impl Store {
     pub fn sync_events_since(&self, since: &str) -> rusqlite::Result<Vec<SyncRow>> {
         let conn = self.lock();
         let mut stmt = conn.prepare(
-            "SELECT uid, title, description, date, start_time, end_time, remind_minutes, color, done, updated_at
+            "SELECT uid, title, description, date, start_time, end_time, remind_minutes, color, done, updated_at,
+                    COALESCE(repeat,''), COALESCE(repeat_until,''), COALESCE(done_dates,''), COALESCE(repeat_skip,'')
              FROM events ORDER BY updated_at",
         )?;
         let rows = stmt.query_map([], |row| {
@@ -903,6 +908,10 @@ impl Store {
                 color: row.get(7)?,
                 done: row.get::<_, i64>(8)? == 1,
                 updated_at: row.get(9)?,
+                repeat: row.get(10)?,
+                repeat_until: row.get(11)?,
+                done_dates: row.get(12)?,
+                repeat_skip: row.get(13)?,
             })
         })?;
         let mut out = Vec::new();
@@ -948,6 +957,7 @@ impl Store {
                 row.get(0)
             })
             .ok();
+        let field = |key: &str| payload.get(key).and_then(|v| v.as_str());
         if let Some(local) = existing {
             if to_iso(&local).as_str() >= updated_at {
                 return Ok(());
@@ -958,7 +968,9 @@ impl Store {
             }
             conn.execute(
                 "UPDATE events SET title=?2, description=?3, date=?4, start_time=?5, end_time=?6,
-                   remind_minutes=?7, color=?8, done=?9, updated_at=?10 WHERE uid=?1",
+                   remind_minutes=?7, color=?8, done=?9, updated_at=?10,
+                   repeat=COALESCE(?11,repeat), repeat_until=COALESCE(?12,repeat_until),
+                   done_dates=COALESCE(?13,done_dates), repeat_skip=COALESCE(?14,repeat_skip) WHERE uid=?1",
                 params![
                     uid,
                     text_of(payload, "title"),
@@ -969,7 +981,7 @@ impl Store {
                     payload.get("remind_minutes").and_then(|v| v.as_i64()),
                     text_of(payload, "color"),
                     payload.get("done").and_then(|v| v.as_bool()).unwrap_or(false) as i64,
-                    updated_at
+                    updated_at, field("repeat"), field("repeat_until"), field("done_dates"), field("repeat_skip")
                 ],
             )?;
             return Ok(());
@@ -979,8 +991,8 @@ impl Store {
         }
         conn.execute(
             "INSERT INTO events(title, description, date, start_time, end_time, remind_minutes,
-               color, done, created_at, updated_at, uid)
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+               color, done, created_at, updated_at, uid, repeat, repeat_until, done_dates, repeat_skip)
+             VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)",
             params![
                 text_of(payload, "title"),
                 text_of(payload, "description"),
@@ -992,7 +1004,8 @@ impl Store {
                 payload.get("done").and_then(|v| v.as_bool()).unwrap_or(false) as i64,
                 crate::now_str(),
                 updated_at,
-                uid
+                uid, field("repeat").unwrap_or(""), field("repeat_until").unwrap_or(""),
+                field("done_dates").unwrap_or(""), field("repeat_skip").unwrap_or("")
             ],
         )?;
         Ok(())

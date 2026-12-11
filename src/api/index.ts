@@ -1587,6 +1587,18 @@ export interface EntitlementInfo {
   billing_enabled: boolean;
 }
 
+export interface SchoolOption {
+  id: string;
+  name: string;
+  ready: boolean;
+}
+
+export async function commerceSchools(): Promise<SchoolOption[]> {
+  if (!isTauri) return [];
+  const result = await invoke<{ schools: SchoolOption[] }>("commerce_schools");
+  return result.schools;
+}
+
 export async function commerceEntitlement(): Promise<EntitlementInfo> {
   if (!isTauri) return { plan: "free", features: ["schedule", "papers"], billing_enabled: false };
   try {
@@ -1684,8 +1696,8 @@ export async function classJoin(classId: string): Promise<{ ok: boolean; role?: 
 }
 
 export async function classLeave(classId: string): Promise<void> {
-  if (!isTauri) return;
-  await invoke("class_leave", { classId }).catch(() => undefined);
+  if (!isTauri) throw new Error("浏览器预览里不能退出班级");
+  await invoke("class_leave", { classId });
 }
 
 export async function classSync(classId: string): Promise<string> {
@@ -1808,6 +1820,7 @@ export async function ehallOpen(key: string): Promise<{
   error: string;
   url?: string;
   outcome?: "result" | "retired" | "needs_service" | "cancelled";
+  updated?: boolean;
   /** 没有填过来源地址时，打开的是 eHall 首页（用户自己点进对应服务） */
   default?: boolean;
 }> {
@@ -1912,6 +1925,7 @@ export type AiState = {
   base_url: string;
   model: string;
   has_key: boolean;
+  key_optional?: boolean;
   error: string;
 };
 
@@ -1921,6 +1935,7 @@ export type AiProfile = {
   base_url: string;
   model: string;
   has_key: boolean;
+  key_optional?: boolean;
 };
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };

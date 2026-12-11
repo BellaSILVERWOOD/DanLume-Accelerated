@@ -157,7 +157,7 @@ const modelLabel = computed(() => {
   const one = state.value;
   if (!one) return "AI";
   if (!one.ok) return "未配置";
-  return `${one.model || "（未填模型名）"} · ${one.has_key ? "有 Key" : "没填 Key"}`;
+  return `${one.model || "（未填模型名）"} · ${one.has_key ? "有 Key" : one.key_optional ? "本机免 Key" : "没填 Key"}`;
 });
 const attachSummary = computed(() => describeAttachments(attachments.value));
 const canSend = computed(
@@ -243,7 +243,7 @@ async function refreshState() {
       label: String(one.name || one.model || "配置"),
       model: String(one.model || ""),
     }));
-    const hit = profiles.value.find((one) => one.model && one.model === state.value?.model);
+    const hit = profiles.value.find((one) => one.id === state.value?.id);
     if (hit) profileId.value = hit.id;
     sandbox.value = await agentSandboxState();
     contactsAllowed.value = await contactsAiAllowed();
@@ -844,6 +844,7 @@ function applyMascot(payload: MascotPayload) {
 
 // 挂载时先看有没有留着没处理的，然后一直盯着（面板显示时收到的也能接住）
 onMounted(() => {
+  window.addEventListener("danlume-ai-profile-changed", refreshState);
   const waiting = takeMascot();
   if (waiting) applyMascot(waiting);
 });
@@ -862,6 +863,7 @@ watch(tab, async (value) => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("danlume-ai-profile-changed", refreshState);
   unlistenDrop?.();
   unlistenDelta?.();
   unlistenDelta = null;

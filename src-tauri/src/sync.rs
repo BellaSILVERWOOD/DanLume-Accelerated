@@ -137,6 +137,10 @@ pub fn sync_now() -> Result<Value, String> {
             "remind_minutes": row.remind_minutes,
             "color": row.color,
             "done": row.done,
+            "repeat": row.repeat,
+            "repeat_until": row.repeat_until,
+            "done_dates": row.done_dates,
+            "repeat_skip": row.repeat_skip,
         });
         items.push(json!({
             "kind": "event",
@@ -291,6 +295,26 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::env::set_var("LUMINA_DATA_DIR", &dir);
         crate::store::Store::open().expect("建临时库失败")
+    }
+
+    #[test]
+    fn recurring_events_survive_sync_from_older_clients() {
+        let store = crate::store::Store::open_at(std::path::Path::new(":memory:")).unwrap();
+        let mut data = json!({"title":"组会","date":"2026-12-01","repeat":"weekly",
+            "repeat_until":"2026-12-22","done_dates":"2026-12-08","repeat_skip":"2026-12-15"});
+        store.sync_apply_event("series", &data, "2026-12-01T00:00:00Z", false).unwrap();
+        let legacy = json!({"title":"组会更新","date":"2026-12-01"});
+        store.sync_apply_event("series", &legacy, "2026-12-02T00:00:00Z", false).unwrap();
+        let row = store.sync_events_since("").unwrap().pop().unwrap();
+        assert_eq!(row.repeat, "weekly");
+        assert_eq!(row.repeat_until, "2026-12-22");
+        assert_eq!(row.done_dates, "2026-12-08");
+        assert_eq!(row.repeat_skip, "2026-12-15");
+        assert!(store.events_on("2026-12-08").unwrap()[0].done);
+        assert!(store.events_on("2026-12-15").unwrap().is_empty());
+        data["repeat_skip"] = json!("");
+        store.sync_apply_event("series", &data, "2026-12-03T00:00:00Z", false).unwrap();
+        assert_eq!(store.events_on("2026-12-15").unwrap().len(), 1);
     }
 
     #[test]

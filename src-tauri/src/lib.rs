@@ -2,6 +2,8 @@
 mod adminsign;
 mod ai;
 mod ai_files;
+#[cfg(windows)]
+mod local_model;
 mod ai_tools;
 mod ai_tools_net;
 mod account;
@@ -25,6 +27,7 @@ mod latex_export;
 mod latex_packages;
 mod mail;
 mod mail_identity;
+mod outlook_imap;
 mod mail_watch;
 mod math_input;
 mod memory;
@@ -293,12 +296,17 @@ fn get_settings(
     state: State<'_, AppState>,
 ) -> Result<std::collections::BTreeMap<String, String>, String> {
     let _ = &state;
-    get_store().settings().map_err(|err| err.to_string())
+    let mut values = get_store().settings().map_err(|err| err.to_string())?;
+    values.retain(|key, _| !secrets::is_secret_setting(key));
+    Ok(values)
 }
 
 #[tauri::command]
 fn set_setting(key: String, value: String, state: State<'_, AppState>) -> Result<(), String> {
     let _ = &state;
+    if secrets::is_secret_setting(&key) {
+        return Err("请通过密码保存入口修改这项设置".into());
+    }
     get_store()
         .set_setting(&key, &value)
         .map_err(|err| err.to_string())
@@ -529,6 +537,12 @@ fn boot_info() -> serde_json::Value {
 #[tauri::command]
 fn save_secret(key: String, value: String, state: State<'_, AppState>) -> Result<(), String> {
     let _ = &state;
+    if matches!(key.as_str(), "__old_password__" | "__new_password__") {
+        return Err("修改服务器密码需要通过账号服务完成".into());
+    }
+    if !secrets::is_secret_setting(&key) {
+        return Err("未登记的凭据设置键".into());
+    }
     let encrypted = secrets::protect(&value)?;
     get_store()
         .set_setting(&key, &encrypted)
@@ -1750,6 +1764,9 @@ fn settings_save(
     let store = get_store();
     let mut saved = 0;
     for (key, value) in values {
+        if secrets::is_secret_setting(&key) {
+            continue;
+        }
         if store.set_setting(&key, &value).is_ok() {
             saved += 1;
         }
@@ -2279,20 +2296,14 @@ fn settings_all(state: State<'_, AppState>) -> serde_json::Value {
     let _ = &state;
     let store = get_store();
     let values = store.settings().unwrap_or_default();
-    // `secret:` 前缀是老约定；账号服务器的两个 token 是 DPAPI 密文，同样不该出现在 values 里
-    let is_secret = |key: &str| {
-        key.starts_with("secret:")
-            || key == account::TOKEN_KEY
-            || key == account::REFRESH_KEY
-    };
     let secrets: Vec<String> = values
-        .keys()
-        .filter(|key| is_secret(key.as_str()))
-        .cloned()
+        .iter()
+        .filter(|(key, value)| secrets::is_secret_setting(key) && !value.is_empty())
+        .map(|(key, _)| key.clone())
         .collect();
     json!({
         "values": values.into_iter()
-            .filter(|(key, _)| !is_secret(key))
+            .filter(|(key, _)| !secrets::is_secret_setting(key))
             .collect::<std::collections::BTreeMap<String, String>>(),
         "secrets": secrets,
     })
@@ -3137,11 +3148,15 @@ fn notify_desktop(app: &tauri::AppHandle, title: &str, body: &str) {
     }
 }
 
-// ---------------------------------------------------------------- 读微信（J8-4）
+// ---------------------------------------------------------------- 读 / 发微信（J8-4 / J2-5）
+
+/// 发微信的总开关（设置项 `wechat_send_enabled`）：写 "0" 就整体关掉，前端不显示发送入口；
+/// 缺省 / "1" = 开。关掉之后照样要求「先预览核标题再发」，这里只管功能级开关。
+const WECHAT_SEND_KEY: &str = "wechat_send_enabled";
 
 /// 直接读当前微信聊天（截图 + 系统 OCR，见 `wechat.rs`），失败退回剪贴板
 ///
-/// 用户 2026-11-12：「读取微信消息」，先只做读，不做自动发送。
+/// 用户 2026-11-12：「读取微信消息」；2026-12-12 补上「微信在托盘里/最小化也能读」。
 #[tauri::command]
 async fn wechat_read(use_clipboard: Option<bool>) -> Result<serde_json::Value, String> {
     let handle = tauri::async_runtime::spawn_blocking(move || {
@@ -3174,8 +3189,53 @@ async fn wechat_read(use_clipboard: Option<bool>) -> Result<serde_json::Value, S
     }
 }
 
-// ------------------------------------------------------------- ehall 卡片
+/// 发微信（J2-5）：先 `preview` 搜索并打开会话、OCR 读标题，**不发消息**；
+/// 用户核对「发给的是这个人（这个群）」再 `send`，发送前再核一次标题。
+/// 状态：`wechat_send_enabled`（默认 "1"；写 "0" 即整体关掉，前端不再显示发送入口）。
+#[tauri::command]
+async fn wechat_preview(name: String) -> Result<serde_json::Value, String> {
+    if let Some(state) = get_store().setting(WECHAT_SEND_KEY) {
+        if state.trim() == "0" {
+            return Ok(json!({ "ok": false, "disabled": true, "error": "发微信已在设置里关闭" }));
+        }
+    }
+    let handle = tauri::async_runtime::spawn_blocking(move || crate::wechat::preview(&name)).await;
+    match handle {
+        Ok(result) => Ok(json!({
+            "ok": result.ok, "step": result.step, "detail": result.detail, "title": result.title,
+        })),
+        Err(exc) => Ok(json!({ "ok": false, "step": "script", "error": format!("预览任务没跑起来：{exc}") })),
+    }
+}
 
+/// 真正发出（调用方必须先把 `wechat_preview` 读到的标题原样传回来）
+#[tauri::command]
+async fn wechat_send(
+    name: String,
+    text: String,
+    expect_title: String,
+) -> Result<serde_json::Value, String> {
+    if let Some(state) = get_store().setting(WECHAT_SEND_KEY) {
+        if state.trim() == "0" {
+            return Ok(json!({ "ok": false, "disabled": true, "error": "发微信已在设置里关闭" }));
+        }
+    }
+    if expect_title.trim().is_empty() {
+        // 没预览过就不发：这是防发错人的最后一道保险
+        return Ok(json!({ "ok": false, "step": "confirm", "error": "先点「预览会话」核对标题，再发送" }));
+    }
+    let handle =
+        tauri::async_runtime::spawn_blocking(move || crate::wechat::send(&name, &text, &expect_title))
+            .await;
+    match handle {
+        Ok(result) => Ok(json!({
+            "ok": result.ok, "step": result.step, "detail": result.detail, "title": result.title,
+        })),
+        Err(exc) => Ok(json!({ "ok": false, "step": "script", "error": format!("发送任务没跑起来：{exc}") })),
+    }
+}
+
+// ------------------------------------------------------------- ehall 卡片
 /// 仪表板那几张卡：直接读旧版抓好的缓存（`ehall_cache_*`），不搬 cookie。
 #[tauri::command]
 fn ehall_cards(state: State<'_, AppState>) -> serde_json::Value {
@@ -5728,6 +5788,10 @@ pub fn run() {
     }
     // 提前打开数据库：路径/权限有问题时启动就报错，而不是第一次点页面才炸
     let _ = get_store();
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    if let Err(err) = secrets::migrate_settings(&mut get_store().connection()) {
+        eprintln!("[钥匙串] 旧凭据迁移未提交，下次启动重试：{err}");
+    }
     // 标记「库已初始化」：旧版用 seeded 判断要不要塞示例数据，v2 不塞，但要替它把这个标记补上，
     // 免得两个版本交替打开时旧版又往库里灌一遍样例。
     {
@@ -5743,6 +5807,8 @@ pub fn run() {
     let _ = NaiveTime::from_hms_opt(9, 0, 0);
 
     let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = builder.plugin(local_model::plugin());
     #[cfg(target_os = "ios")]
     let builder = builder.plugin(tauri_plugin_ios_shell::init());
     builder
@@ -6097,6 +6163,7 @@ pub fn run() {
             mails,
             delete_mail,
             imap_test,
+            outlook_imap::outlook_imap_auth,
             settings_save,
             homework_items,
             homework_sync,
@@ -6139,6 +6206,8 @@ pub fn run() {
             mascot_resize,
             mascot_send,
             wechat_read,
+            wechat_preview,
+            wechat_send,
             contacts_save,
             contacts_delete,
             contacts_ai_allowed,

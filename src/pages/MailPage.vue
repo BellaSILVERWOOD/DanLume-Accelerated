@@ -28,6 +28,7 @@ const inbox = ref<MailSummary[]>([]);
 const outbox = ref<MailRecord[]>([]);
 const body = ref<MailBody | null>(null);
 const selectedUid = ref("");
+const detailOpen = ref(false);
 const busy = ref(false);
 const message = ref("");
 const account = ref({ imap: false, smtp: false, user: "", from: "", imap_error: "", smtp_error: "" });
@@ -167,6 +168,7 @@ async function open(item: MailSummary) {
   pickedEvents.value = [];
   eventsNote.value = "";
   const result = await mailBody(item.uid);
+  if (selectedUid.value !== item.uid) return;
   if (result.ok) {
     body.value = result.body;
     message.value = "";
@@ -397,7 +399,7 @@ onMounted(async () => {
           :key="item.uid"
           class="row"
           :class="{ on: selectedUid === item.uid, unread: item.unread }"
-          @click="open(item)"
+          @click="detailOpen = true; open(item)"
         >
           <span class="subject">{{ item.subject }}</span>
           <span class="meta">{{ item.from }}</span>
@@ -405,7 +407,8 @@ onMounted(async () => {
         </button>
       </div>
 
-      <div class="preview">
+      <div class="preview" :class="{ 'compact-detail': detailOpen }">
+        <button class="ios-detail-back" @click="detailOpen = false">返回收件箱</button>
         <template v-if="body">
           <div class="preview-head">
             <IconBadge glyph="MAIL" tone="sky" :size="26" />

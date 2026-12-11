@@ -6,6 +6,21 @@
 //! * 其它：老数据里的明文，原样返回
 const DPAPI_PREFIX: &str = "dpapi:";
 const B64_PREFIX: &str = "b64:";
+pub const APPLE_PREFIX: &str = "keychain:v1:";
+
+pub fn is_secret_setting(key: &str) -> bool {
+    matches!(key, "smtp_password" | "imap_password" | "llm_api_key" | "proxy_password"
+        | "uis_password" | "uis_session" | "admin_private_key" | "server_token" | "server_refresh_token"
+        | "__old_password__" | "__new_password__")
+        || ["secret:", "llm_profile_key_", "imap_password_", "smtp_password::"]
+            .iter().any(|prefix| key.starts_with(prefix))
+}
+
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+mod apple;
+
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub use apple::{migrate_settings, protect, unprotect};
 
 #[cfg(windows)]
 pub fn protect(secret: &str) -> Result<String, String> {
@@ -57,6 +72,9 @@ pub fn unprotect(payload: &str) -> Result<String, String> {
     if payload.is_empty() {
         return Ok(String::new());
     }
+    if payload.starts_with(APPLE_PREFIX) {
+        return Err("这项凭据需要原设备上的 Apple 钥匙串".into());
+    }
     // 旧格式的明文（很老的库）原样返回
     let Some(body) = payload.strip_prefix(DPAPI_PREFIX) else {
         if let Some(encoded) = payload.strip_prefix(B64_PREFIX) {
@@ -93,13 +111,16 @@ pub fn unprotect(payload: &str) -> Result<String, String> {
     Ok(text)
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "ios")))]
 pub fn protect(secret: &str) -> Result<String, String> {
     Ok(format!("plain:{secret}"))
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "ios")))]
 pub fn unprotect(payload: &str) -> Result<String, String> {
+    if payload.starts_with(APPLE_PREFIX) {
+        return Err("这项凭据需要原设备上的 Apple 钥匙串".into());
+    }
     Ok(payload.trim_start_matches("plain:").to_string())
 }
 

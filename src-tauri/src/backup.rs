@@ -9,7 +9,7 @@
 //! README.txt      给人看的一页说明
 //! ```
 //!
-//! 密钥剥离：`settings` 里值以 `dpapi:` 开头的行（DPAPI 密文换机器解不开）导出时整行删掉，
+//! 导出副本剥离登记的凭据设置，以及带 DPAPI 或 Apple 钥匙串密文前缀的旧设置，
 //! 被删的 key 记进 manifest 的 `stripped_keys`，导入后由用户重新填。
 //!
 //! 导入**不覆盖正在使用的库**：先自动备份当前库到 `data/backups/pre-import-时间.db`，
@@ -56,8 +56,6 @@ const MEMORY_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS memories (
     last_used_at TEXT
 );";
 
-/// DPAPI 密文前缀（与 `secrets.rs` 一致）
-pub const SECRET_PREFIX: &str = "dpapi:";
 /// 导入后等待换库的临时库名
 const IMPORTED_SUFFIX: &str = "lumina.db.imported";
 /// 导入标记（写在库里，重启换库后清掉）
@@ -127,11 +125,6 @@ fn put_setting(conn: &Connection, key: &str, value: &str) -> rusqlite::Result<()
     Ok(())
 }
 
-/// 密钥剥离用的 LIKE 模式（`dpapi:%`，与 Python 版同一个写法）
-fn secret_pattern() -> String {
-    format!("{SECRET_PREFIX}%")
-}
-
 // ------------------------------------------------------------------ 导出
 
 /// 导出数据包。
@@ -163,27 +156,34 @@ pub fn export(db_path: &Path, out: &Path) -> Result<Value, String> {
     }
 
     let outcome = (|| -> Result<Value, String> {
-        // ② 打开快照，剥掉 DPAPI 密文
+        // ② 在快照中剥掉所有凭据，包括还没有迁移到系统钥匙串的旧密码。
         let conn =
             Connection::open(&snapshot).map_err(|err| format!("快照打不开：{err}"))?;
+        conn.pragma_update(None, "secure_delete", "ON").map_err(|e| e.to_string())?;
         let stripped_keys: Vec<String> = {
             let mut stmt = conn
-                .prepare("SELECT key FROM settings WHERE value LIKE ?1 ORDER BY key")
+                .prepare("SELECT key, COALESCE(value LIKE 'dpapi:%' OR value LIKE 'keychain:%', 0)
+                          FROM settings ORDER BY key")
                 .map_err(|err| format!("读设置失败：{err}"))?;
             let rows = stmt
-                .query_map(rusqlite::params![secret_pattern()], |row| {
-                    row.get::<_, String>(0)
+                .query_map([], |row| {
+                    Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?))
                 })
                 .map_err(|err| format!("读设置失败：{err}"))?;
-            let keys: Vec<String> = rows.flatten().collect();
+            let mut keys = Vec::new();
+            for row in rows {
+                let (key, protected) = row.map_err(|e| e.to_string())?;
+                if protected || crate::secrets::is_secret_setting(&key) {
+                    keys.push(key);
+                }
+            }
             keys
         };
-        let stripped_rows = conn
-            .execute(
-                "DELETE FROM settings WHERE value LIKE ?1",
-                rusqlite::params![secret_pattern()],
-            )
-            .map_err(|err| format!("剥离密钥失败：{err}"))?;
+        for key in &stripped_keys {
+            conn.execute("DELETE FROM settings WHERE key = ?1", [key])
+                .map_err(|err| format!("剥离密钥失败：{err}"))?;
+        }
+        let stripped_rows = stripped_keys.len();
         let tables = table_counts(&conn);
         let (memory_md, memory_count) = memory_file_from(&conn);
         let integrity: String = conn
@@ -412,7 +412,7 @@ fn readme(manifest: &Value) -> String {
          {tables}\n\n\
          密钥\n\
          ----\n\
-         密码类设置用 Windows DPAPI 加密，换机器解不开，所以没有导出：\n\
+         下列本机凭据已从导出副本中移除：\n\
          {stripped_text}\n\
          导入后需要重新填一次：SMTP 授权码、IMAP 授权码、AI Key、UIS 口令、代理密码、\n\
          以及账号服务器登录（重新登录即可）。\n\n\
@@ -761,10 +761,29 @@ mod tests {
     }
 
     fn temp_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("danlume-backup-{name}"));
+        let dir = std::env::temp_dir().join(format!("danlume-backup-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn export_removes_apple_and_legacy_credentials() {
+        let dir = temp_dir("apple-secrets");
+        let db = seed(&dir);
+        let conn = Connection::open(&db).unwrap();
+        let marker = "legacy-account-secret-unique-marker";
+        put_setting(&conn, "secret:outlook_imap", marker).unwrap();
+        put_setting(&conn, "uis_session", "keychain:v1:encrypted").unwrap();
+        drop(conn);
+        let path = dir.join("out.dlpk");
+        let result = export(&db, &path).unwrap();
+        assert_eq!(result["stripped_keys"], json!(["llm_api_key", "secret:outlook_imap", "smtp_password", "uis_session"]));
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+        let bytes = read_entry(&mut archive, DB_ENTRY).unwrap();
+        assert!(!bytes.windows(marker.len()).any(|window| window == marker.as_bytes()));
+        drop(archive);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
