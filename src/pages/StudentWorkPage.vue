@@ -8,6 +8,7 @@ import SoftButton from "../components/SoftButton.vue";
 import Pill from "../components/Pill.vue";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import ContactsPanel from "../components/ContactsPanel.vue";
+import WechatSendPanel from "../components/WechatSendPanel.vue";
 import {
   contactsList,
   studentNoticeDelete,
@@ -242,7 +243,10 @@ onMounted(load);
 
     <div v-if="message" class="hint">{{ message }}</div>
 
-    <Card v-if="tab === 'notices'" :padding="12" class="board">
+    <Card v-if="tab === 'notices'" :padding="12" class="board wx-board">
+      <WechatSendPanel />
+      <div class="board-sep" />
+
       <div class="board-head">
         <span class="label">定时通知</span>
         <span class="spacer" />
@@ -391,6 +395,15 @@ onMounted(load);
   gap: 8px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--border-soft);
+}
+.wx-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.board-sep {
+  height: 1px;
+  background: var(--border-soft);
 }
 .label {
   font-size: 13px;

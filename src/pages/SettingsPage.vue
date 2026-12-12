@@ -1256,6 +1256,12 @@ const cards: CardDef[] = [
         hint: "开着才会每隔几分钟看一次；发现候选会弹系统通知",
       },
       {
+        label: "允许从 DanLume 发微信消息",
+        kind: "switch",
+        key: "wechat_send_enabled",
+        hint: "在学生工作页手动填内容发送；每次都要先「预览会话」核对标题（J2-5）",
+      },
+      {
         label: "发件人关键词",
         kind: "text",
         key: "mail_watch_senders",

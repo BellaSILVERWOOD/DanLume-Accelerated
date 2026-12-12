@@ -1130,8 +1130,38 @@ export async function wechatRead(
   return invoke("wechat_read", { useClipboard });
 }
 
-/** 定时通知的收件人：可以是通讯录里的人，也可以直接填地址 */
-export type NoticeTarget = { type: "contact" | "raw"; id?: number; address?: string; label?: string };
+/**
+ * 发微信（J2-5，照旧版 `wechat_send.py`）：
+ * ① `wechatPreview` 只搜索并打开会话、OCR 读标题，**不发消息**；
+ * ② 用户核对「发给的是这个人」再 `wechatSend`，发送前后端会再核一次标题。
+ */
+export type WechatStep =
+  | "preview" | "title" | "check" | "window" | "focus" | "script" | "send" | "confirm"
+  | "sent" | "sent-unverified";
+export interface WechatActionResult {
+  ok: boolean;
+  step?: WechatStep;
+  detail?: string;
+  title?: string;
+  error?: string;
+  disabled?: boolean;
+}
+
+export async function wechatPreview(name: string): Promise<WechatActionResult> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里发不了微信" };
+  return invoke("wechat_preview", { name });
+}
+
+export async function wechatSend(
+  name: string,
+  text: string,
+  expectTitle: string,
+): Promise<WechatActionResult> {
+  if (!isTauri) return { ok: false, error: "浏览器预览里发不了微信" };
+  return invoke("wechat_send", { name, text, expectTitle });
+}
+
+/** 定时通知的收件人：可以是通讯录里的人，也可以直接填地址 */export type NoticeTarget = { type: "contact" | "raw"; id?: number; address?: string; label?: string };
 
 export type StudentNotice = {
   id: number;
