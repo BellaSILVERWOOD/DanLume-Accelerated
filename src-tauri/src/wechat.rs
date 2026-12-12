@@ -794,13 +794,56 @@ pub fn preview(name: &str) -> SendResult {
     }
 }
 
+/// 实验：不靠输入焦点，直接往微信窗口投递窗口消息（PostMessage）把文字打进当前会话
+///
+/// 只给诊断用例用（`DANLUME_WECHAT_POSTMSG=1` + `DANLUME_WECHAT_TEST_TEXT=…`）。
+#[cfg(windows)]
+fn post_message_send(text: &str) -> Result<String, String> {
+    use windows::Win32::Foundation::{BOOL, HWND, LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetClassNameW, PostMessageW, SetForegroundWindow, WM_CHAR,
+    };
+    unsafe extern "system" fn pick(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        let slot = &mut *(lparam.0 as *mut Option<HWND>);
+        if slot.is_none() {
+            let mut class = [0u16; 256];
+            let n = GetClassNameW(hwnd, &mut class);
+            let class = String::from_utf16_lossy(&class[..n.max(0) as usize]).to_lowercase();
+            if class.contains("qwindowicon") {
+                *slot = Some(hwnd);
+            }
+        }
+        BOOL(1)
+    }
+    let mut slot: Option<HWND> = None;
+    unsafe {
+        let _ = EnumWindows(Some(pick), LPARAM(&mut slot as *mut Option<HWND> as isize));
+    }
+    let hwnd = slot.ok_or_else(|| "找不到微信聊天窗口".to_string())?;
+    unsafe {
+        let _ = SetForegroundWindow(hwnd);
+    }
+    std::thread::sleep(std::time::Duration::from_millis(400));
+    for unit in text.encode_utf16() {
+        unsafe {
+            let _ = PostMessageW(hwnd, WM_CHAR, WPARAM(unit as usize), LPARAM(1));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+    Ok(format!("投递了 {} 个字符（没按回车，不会发出去）", text.chars().count()))
+}
+
+#[cfg(not(windows))]
+fn post_message_send(_text: &str) -> Result<String, String> {
+    Err("只有 Windows 能投递窗口消息".to_string())
+}
+
 /// 真正发一条。`expect` 是预览时读到的标题，发送前再核一次（防发错人）
 pub fn send(name: &str, text: &str, expect: &str) -> SendResult {
     let text = text.trim();
     if text.is_empty() {
         return SendResult::fail("check", "内容是空的", "");
     }
-    let want = if expect.trim().is_empty() { name.trim() } else { expect.trim() };
     // 发之前先看一眼当前打开的是不是那个人（不再搜索，避免改了用户正在看的会话）
     let before = match capture_parts() {
         Ok(one) => one,
@@ -810,10 +853,15 @@ pub fn send(name: &str, text: &str, expect: &str) -> SendResult {
         return SendResult::fail("window", reason, "");
     }
     let title = first_line(&before.title);
-    // ① 现在打开的就是要发的人；② 预览时核对过标题的话，也对一对（两边都得对上）
-    let right_chat = title_matches(name, &title);
-    let right_preview = expect.trim().is_empty() || title_matches(expect, &title);
-    if !right_chat || !right_preview {
+    // 预览时读到的标题必须和现在一样（防「预览的是 A、发的时候切到了 B」）；
+    // 标题本身已经在预览那一步和名字核对过，这里不拿名字再核一遍——
+    // 否则用户先在预览里确认了改过名的群，发送时又会被名字挡住。
+    let right_title = if expect.trim().is_empty() {
+        title_matches(name, &title)
+    } else {
+        expect.trim() == title
+    };
+    if !right_title {
         return SendResult::fail(
             "title",
             format!("当前会话是「{}」，不是「{name}」，没有发送", if title.is_empty() { "读不到" } else { &title }),
@@ -961,6 +1009,16 @@ mod tests {
         let name = std::env::var("DANLUME_WECHAT_TEST_NAME").unwrap_or_else(|_| "文件传输助手".to_string());
         let result = preview(&name);
         println!("预览「{name}」：ok={} step={} 标题=[{}] {}", result.ok, result.step, result.title, result.detail);
+        // 2026-12-12 在这台机器上实测：Agent 的后台进程收不到模拟输入（连不了交互桌面），
+        // 键盘/鼠标事件到不了微信 → 搜不到会话，预览停在标题核对。用「按窗口消息投递」
+        // （PostMessage WM_KEYDOWN / WM_CHAR + WM_LBUTTONDOWN）试试不依赖输入焦点的路。
+        if result.step == "title" && std::env::var("DANLUME_WECHAT_POSTMSG").is_ok() {
+            let text = std::env::var("DANLUME_WECHAT_TEST_TEXT").unwrap_or_else(|_| "测试".to_string());
+            match post_message_send(&text) {
+                Ok(detail) => println!("PostMessage 投递，窗口已在前台：{detail}"),
+                Err(exc) => println!("PostMessage 投递失败：{exc}"),
+            }
+        }
         assert_eq!(result.step, "preview", "预览没走到标题核对：{}", result.detail);
     }
 
