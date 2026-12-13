@@ -97,6 +97,10 @@ header {
   gap: 6px;
   padding: 8px 10px 6px;
   flex: none;
+  /* 跟 AiPanel 的居中列对齐（宽屏时标签和内容同一条竖线，不再贴在窗口最左边） */
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
 }
 .tabs {
   display: flex;

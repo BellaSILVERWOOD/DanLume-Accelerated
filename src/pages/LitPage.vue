@@ -2,7 +2,7 @@
 // 文献库：读旧库 papers 表，项目 / 星级 / 搜索筛选，右侧详情 + 引用
 // 另外接上了「方法流程图」（对齐旧版 lit_flow.py）：让模型把论文拆成步骤，
 // 前端用 CSS + SVG 自己画节点图（不引第三方图库），也能降级成纯文本步骤列表。
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import SoftButton from "../components/SoftButton.vue";
 import Pill from "../components/Pill.vue";
 import IconBadge from "../components/IconBadge.vue";
@@ -248,6 +248,15 @@ type HitWork = {
 };
 const hitWorks = ref<HitWork[]>([]);
 const hitsBusy = ref(false);
+/**
+ * 结果区在检索列表下面：选了十几条时它离按钮很远（要往下滚才看得到），
+ * 用户点了「概要」会觉得「没反应」。开始跑就把它滚进视野。
+ */
+const hitWorksEl = ref<HTMLElement | null>(null);
+async function revealWorks() {
+  await nextTick();
+  hitWorksEl.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 function clearHitSelection() {
   selectedHitKeys.value = new Set();
   hitWorks.value = [];
@@ -295,6 +304,7 @@ async function summarizeSelectedHits() {
   hitsBusy.value = true;
   const hits = [...selectedHits.value];
   hitWorks.value = hits.map((hit) => newWorkRow(hit, "正在加进文献库…"));
+  void revealWorks();
   try {
     for (const hit of hits) {
       const work = workOf(hit);
@@ -334,6 +344,7 @@ async function flowSelectedHits() {
   hitsBusy.value = true;
   const hits = [...selectedHits.value];
   hitWorks.value = hits.map((hit) => newWorkRow(hit, "正在加进文献库…"));
+  void revealWorks();
   try {
     for (const hit of hits) {
       const work = workOf(hit);
@@ -376,6 +387,7 @@ async function downloadSelectedHits() {
   hitsBusy.value = true;
   const hits = [...selectedHits.value];
   hitWorks.value = hits.map((hit) => newWorkRow(hit, "正在加进文献库…"));
+  void revealWorks();
   try {
     for (const hit of hits) {
       const work = workOf(hit);
@@ -1254,7 +1266,7 @@ onMounted(async () => {
         </SoftButton>
       </div>
       <!-- 概要 / 流程图 / 下载 的结果，直接显示在操作条下面 -->
-      <div v-if="hitWorks.length" class="hit-works">
+      <div v-if="hitWorks.length" ref="hitWorksEl" class="hit-works">
         <div v-for="work in hitWorks" :key="work.key" class="hit-work">
           <div class="hit-work-title">{{ work.title }}</div>
           <div v-if="work.busy || work.note" class="hit-work-note" :class="{ busy: work.busy }">

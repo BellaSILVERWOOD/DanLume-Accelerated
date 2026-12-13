@@ -925,19 +925,36 @@ fn post(
         payload["tool_choice"] = json!("auto");
     }
     let agent = chat_agent(store, &url, 180);
-    let request = agent.post(&url).set("Content-Type", "application/json");
-    let response = authorize(request, &key).send_string(&payload.to_string());
-    let response = match response {
-        Ok(value) => value,
-        Err(ureq::Error::Status(code, response)) => {
-            let body = response.into_string().unwrap_or_default();
-            return Err(explain(code, &body));
+    let body = payload.to_string();
+    // 偶发的连接被重置（DeepSeek 实测会回 "远程主机强迫关闭了一个现有的连接"，同一条请求
+    // 立刻重发就成功）：只重试「立刻失败」的传输层错误；真正超时（180 秒）不重试，
+    // 否则一次提问要等 9 分钟。HTTP 状态错误（401/400/429…）也不重试。
+    let mut last_error = String::new();
+    for attempt in 1..=3 {
+        let attempt_started = std::time::Instant::now();
+        let request = agent.post(&url).set("Content-Type", "application/json");
+        match authorize(request, &key).send_string(&body) {
+            Ok(response) => {
+                return response
+                    .into_json()
+                    .map_err(|err| format!("响应不是 JSON：{err}"));
+            }
+            Err(ureq::Error::Status(code, response)) => {
+                let body = response.into_string().unwrap_or_default();
+                return Err(explain(code, &body));
+            }
+            Err(ureq::Error::Transport(transport)) => {
+                // 5 秒内就失败 = 连接被拒/重置这类「立刻失败」，值得重发；慢失败按超时处理。
+                let fast_failure = attempt_started.elapsed() < std::time::Duration::from_secs(5);
+                last_error = format!("请求失败：{transport}");
+                if !fast_failure || attempt == 3 {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(700 * attempt));
+            }
         }
-        Err(err) => return Err(format!("请求失败：{err}")),
-    };
-    response
-        .into_json()
-        .map_err(|err| format!("响应不是 JSON：{err}"))
+    }
+    Err(last_error)
 }
 
 fn trim_json(value: &Value) -> String {

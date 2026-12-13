@@ -1147,11 +1147,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* 空对话时的梅子立绘 */
-.ai-empty {
+/* 空对话时的提示：整块在聊天区里居中。
+   以前只写了 text-align:center，第一行（整宽）居中了、下面那行 max-width:260px
+   的说明却贴在左边，宽屏下看着像「右边还有一栏」。 */
+.chat .ai-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 24px 16px;
 }
 .ai-portrait {
   width: 150px;
@@ -1162,15 +1169,15 @@ onBeforeUnmount(() => {
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12));
 }
 .ai-greet {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-soft);
 }
 .ai-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
-  line-height: 1.5;
-  max-width: 260px;
+  line-height: 1.6;
+  max-width: 420px;
 }
 
 /* 梅子：钉在整页最顶端且**常驻**（用户 2026-11-15：不要放右下角，也别只在生成时出现） */
@@ -1235,6 +1242,12 @@ onBeforeUnmount(() => {
 .ai-panel {
   flex: 1;
   min-height: 0;
+  /* 宽屏（中栏关掉 / AI 全屏 / iPad）时按聊天产品的方式收成居中一列：
+     以前面板跟着容器铺满整个窗口，顶上那条梅子、标签、输入框全贴着左边，
+     右边一大片空白，看起来像「右栏被拉宽了」。 */
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
