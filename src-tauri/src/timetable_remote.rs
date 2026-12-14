@@ -103,7 +103,7 @@ pub fn fetch_print_data(store: &Store, semester: &str) -> Result<PrintData, Stri
             "会话对教务无效（被重定向到统一身份认证）：请先在「打开登录窗口」里登录一次，再点「抓取会话」。当前落地地址：{final_url}"
         ));
     }
-    let cookie = jar.to_header();
+    let cookie = jar.to_header_for_url(COURSE_TABLE);
     let given = semester.trim();
     let (sem, sniffed) = if is_numeric_semester(given) {
         (given.to_string(), false)
@@ -663,6 +663,87 @@ mod tests {
         let store = crate::testdata::real_store("timetable_remote");
         let result = probe(&store, "");
         println!("诊断结果：{result}");
+    }
+
+    /// 真联网回归：全校开课查询的「下学期（529 = 2026-2027 学年 2 学期）」班次**不带登录态**也能取到。
+    /// 2026-12-14 实测：lesson-search 页面 200，`/semester/529/search/529` 200、3816 条。
+    /// cargo test --lib -- --ignored --nocapture jwgl_real_next_semester_public
+    #[test]
+    #[ignore]
+    fn jwgl_real_next_semester_public() {
+        let store = crate::testdata::real_store("timetable_remote_public");
+        let page_url = LESSON_SEARCH;
+        let ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36";
+        // ① 页面带「学期下拉」：能认出 529 2026-2027 学年 2 学期
+        let page = crate::net::with_proxy(
+            ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(30)).user_agent(ua),
+            &store,
+            page_url,
+        )
+        .build()
+        .get(page_url)
+        .call()
+        .expect("lesson-search 页面应可访问")
+        .into_string()
+        .unwrap_or_default();
+        println!("[next] 页面字节 {}", page.len());
+        let mut found = Vec::new();
+        for chunk in page.split("<option").skip(1) {
+            let Some(v) = chunk.find("value=\"") else { continue };
+            let after = &chunk[v + 7..];
+            let val: String = after.chars().take_while(|c| c.is_ascii_digit()).collect();
+            if val.is_empty() { continue; }
+            let Some(close) = after.find('>') else { continue };
+            let label: String = after[close + 1..].chars().take_while(|c| *c != '<').collect();
+            found.push((val, label.trim().to_string()));
+        }
+        println!("[next] 学期下拉（前 6 项）：{:?}", &found[..found.len().min(6)]);
+        let next = found.iter().find(|(v, l)| v == "529" && l.contains("2026-2027") && l.contains("2学期"));
+        println!("[next] 找到 529 2026-2027 学年 2 学期：{}", next.is_some());
+        // ② 班次接口：不带 cookie 也要 200（失败则打印原因，方便看是不是教务加了限制）
+        let api = LESSON_SEARCH_API.replace("{sem}", "529");
+        let api_page = api.trim();
+        let body = crate::net::with_proxy(
+            ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(60)).user_agent(ua),
+            &store,
+            api_page,
+        )
+        .build()
+        .get(api_page)
+        .set("Accept", "application/json")
+        .call()
+        .expect("529 班次接口应可访问")
+        .into_string()
+        .unwrap_or_default();
+        println!("[next] 529 班次字节 {}", body.len());
+        let lessons = crate::course_selection::parse_lesson_search(&body).expect("529 班次应能解析");
+        println!("[next] 529 解析出 {} 条班次", lessons.len());
+        assert!(!lessons.is_empty(), "529 下学期应有班次");
+    }
+
+    /// 学期下拉解析：lesson-search 页面里 529 是「2026-2027学年2学期」（默认不联网，样本取自 2026-12-14 的页面）。
+    #[test]
+    fn lesson_search_semester_options_cover_next_term() {
+        let html = r#"<select name="semesterAssoc">
+            <option name="semesterAssoc" value="529">2026-2027学年2学期</option>
+            <option name="semesterAssoc" value="530">2026-2027学年寒假</option>
+            <option name="semesterAssoc" selected="selected" value="527">2026-2027学年1学期</option>
+            <option name="semesterAssoc" value="528">2025-2026学年暑期</option>
+        </select>"#;
+        let mut found: Vec<(String, String)> = Vec::new();
+        for chunk in html.split("<option").skip(1) {
+            let Some(v) = chunk.find("value=\"") else { continue };
+            let after = &chunk[v + 7..];
+            let val: String = after.chars().take_while(|c| c.is_ascii_digit()).collect();
+            if val.is_empty() { continue; }
+            let Some(close) = after.find('>') else { continue };
+            let label: String = after[close + 1..].chars().take_while(|c| *c != '<').collect();
+            found.push((val, label.trim().to_string()));
+        }
+        assert_eq!(found.len(), 4);
+        assert!(found.iter().any(|(v, l)| v == "529" && l == "2026-2027学年2学期"));
+        // 514? 不存在的学期不该被认出来
+        assert!(!found.iter().any(|(v, _)| v == "999"));
     }
 
     #[test]

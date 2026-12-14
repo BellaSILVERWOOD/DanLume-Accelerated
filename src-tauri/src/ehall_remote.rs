@@ -48,7 +48,7 @@ fn card_url(store: &Store, source_key: &str) -> String {
 fn fetch_page(jar: &uis::Jar, url: &str) -> Result<(String, String), String> {
     let response = agent(url)
         .get(url)
-        .set("Cookie", &jar.to_header())
+        .set("Cookie", &jar.to_header_for_url(url))
         .call()
         .map_err(|exc| format!("打开 {url} 失败：{exc}"))?;
     let final_url = response.get_url().to_string();

@@ -15,7 +15,8 @@ fn agent(url: &str) -> ureq::Agent {
     crate::net::with_proxy(
         ureq::AgentBuilder::new()
             .timeout(std::time::Duration::from_secs(20))
-            .redirects(5)
+            // visit_with_session 手动跟跳转、收集每一跳的 Set-Cookie；自动跟随会丢掉中间跳的 cookie
+            .redirects(0)
             .user_agent(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
                  (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
@@ -66,6 +67,51 @@ fn host_of(url: &str) -> String {
         .and_then(|rest| rest.split('/').next())
         .map(norm_host)
         .unwrap_or_default()
+}
+
+/// 把 `Location` 响应头解析成绝对 URL（`visit_with_session` 手动跟跳转用）。
+///
+/// SSO 换票的跳转里这几类都有：绝对（`http(s)://…`）、协议相对（`//host/…`）、
+/// 根相对（`/…`）、普通相对（`../…`、`step2`）。只认前两类会在普通相对跳转处断链
+/// （ureq 自动跟随能解析，手动跟就得自己补上）。`Location` 里带的 `?query` / `#fragment`
+/// 原样保留（SSO 常把票据放 query 里）。
+fn resolve_redirect(base: &str, location: &str) -> Option<String> {
+    let location = location.trim();
+    if location.is_empty() {
+        return None;
+    }
+    if location.starts_with("http://") || location.starts_with("https://") {
+        return Some(location.to_string());
+    }
+    let scheme = base.split("://").next().unwrap_or("https");
+    let rest = base.split("://").nth(1).unwrap_or("");
+    // 协议相对：沿用 base 的 scheme
+    if let Some(after) = location.strip_prefix("//") {
+        return Some(format!("{scheme}://{after}"));
+    }
+    let mut parts = rest.splitn(2, '/');
+    let host = parts.next().unwrap_or("");
+    let path = parts.next().unwrap_or("");
+    // 根相对
+    if location.starts_with('/') {
+        return Some(format!("{scheme}://{host}{location}"));
+    }
+    // 普通相对：先落到 base 的「目录」（去掉最后一个路径段），再叠上 `location` 的段
+    let dir = match path.rfind('/') {
+        Some(pos) => &path[..pos],
+        None => "",
+    };
+    let mut segs: Vec<&str> = dir.split('/').filter(|s| !s.is_empty()).collect();
+    for part in location.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                segs.pop();
+            }
+            seg => segs.push(seg),
+        }
+    }
+    Some(format!("{scheme}://{host}/{}", segs.join("/")))
 }
 
 /// 这条 cookie 能不能发给 `host`：域未知（老会话）就都发，否则按「同域或父域」判断
@@ -235,6 +281,15 @@ impl Jar {
             .map(|one| format!("{}={}", one.name, one.value))
             .collect::<Vec<_>>()
             .join("; ")
+    }
+
+    /// 从完整 URL 里抠主机名后按域发 cookie（`to_header_for(host_of(url))` 的简写）。
+    ///
+    /// 比 `to_header()`（老接口，把所有域的 cookie 都发出去）更安全：jar 里同名 cookie
+    /// 分属多个域时，`to_header()` 会拼出 `_normandy_session=a; _normandy_session=b` 这种
+    /// 重名的畸形头，服务端按哪个算是不确定的；这里只发目标域（及其父域）那一份。
+    pub fn to_header_for_url(&self, url: &str) -> String {
+        self.to_header_for(&host_of(url))
     }
 
     pub fn merge_set_cookie(&mut self, header: &str) {
@@ -464,16 +519,7 @@ pub fn visit_with_session(store: &Store, url: &str) -> Result<(String, Jar), Str
         let Some(location) = current.header("location").map(|one| one.to_string()) else {
             break;
         };
-        let next_url = if location.starts_with("http") {
-            location
-        } else if location.starts_with('/') {
-            let host = final_url
-                .split("//")
-                .nth(1)
-                .and_then(|rest| rest.split('/').next())
-                .unwrap_or("");
-            format!("https://{host}{location}")
-        } else {
+        let Some(next_url) = resolve_redirect(&final_url, &location) else {
             break;
         };
         let hop_host = host_of(&next_url);
@@ -508,6 +554,119 @@ mod tests {
         Store::open().expect("建临时库失败")
     }
 
+    #[test]
+    fn resolve_redirect_covers_all_ss_forms() {
+        assert_eq!(
+            resolve_redirect("https://a.fudan.edu.cn/start", "https://b.fudan.edu.cn/x"),
+            Some("https://b.fudan.edu.cn/x".to_string())
+        );
+        assert_eq!(
+            resolve_redirect("https://a.fudan.edu.cn/start", "//id.fudan.edu.cn/idp/auth"),
+            Some("https://id.fudan.edu.cn/idp/auth".to_string())
+        );
+        assert_eq!(
+            resolve_redirect("https://a.fudan.edu.cn/start", "/idp/auth"),
+            Some("https://a.fudan.edu.cn/idp/auth".to_string())
+        );
+        assert_eq!(
+            resolve_redirect("https://a.fudan.edu.cn/dir/start", "step2"),
+            Some("https://a.fudan.edu.cn/dir/step2".to_string())
+        );
+        assert_eq!(
+            resolve_redirect("https://a.fudan.edu.cn/dir/start", "../up"),
+            Some("https://a.fudan.edu.cn/up".to_string())
+        );
+        // 票据放在 query 里要原样保留
+        assert_eq!(
+            resolve_redirect("https://a.fudan.edu.cn/", "x?ticket=abc"),
+            Some("https://a.fudan.edu.cn/x?ticket=abc".to_string())
+        );
+        // 带端口的 host 原样保留（本地 mock / 测试环境）
+        assert_eq!(
+            resolve_redirect("http://127.0.0.1:8123/start", "/hop"),
+            Some("http://127.0.0.1:8123/hop".to_string())
+        );
+        assert_eq!(resolve_redirect("https://a.fudan.edu.cn/start", "   "), None);
+    }
+
+    #[test]
+    fn visit_with_session_collects_cookies_across_redirects() {
+        use std::io::{Read, Write};
+        let server = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = server.local_addr().unwrap();
+        let base = format!("http://{addr}");
+
+        let store = temp_store("danlume-uis-redirect");
+        let mut seed = Jar::default();
+        seed.set_for("127.0.0.1", "start", "s0");
+        save_session(&store, &seed, "tester").unwrap();
+
+        let worker = std::thread::spawn(move || {
+            server.set_nonblocking(true).unwrap();
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+            // (请求路径, 状态, Location, Set-Cookie)。四跳：中间每一跳都发一个 cookie。
+            let routes = [
+                ("/start", "302 Found", "/hop1", "hop1=v1"),
+                ("/hop1", "302 Found", "/hop2", "hop2=v2"),
+                ("/hop2", "302 Found", "/final", "hop3=v3"),
+                ("/final", "200 OK", "", "final=v4"),
+            ];
+            for (path, status, location, cookie) in routes {
+                let mut socket = loop {
+                    match server.accept() {
+                        Ok((s, _)) => break s,
+                        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                            assert!(std::time::Instant::now() < deadline, "等不到 {path} 的请求");
+                            std::thread::sleep(std::time::Duration::from_millis(10));
+                        }
+                        Err(e) => panic!("accept 失败：{e}"),
+                    }
+                };
+                socket
+                    .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+                    .unwrap();
+                let mut buf = Vec::new();
+                let mut tmp = [0u8; 4096];
+                loop {
+                    let n = socket.read(&mut tmp).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                        break;
+                    }
+                }
+                let req = String::from_utf8_lossy(&buf).to_string();
+                let line = req.lines().next().unwrap_or("");
+                assert!(line.starts_with(&format!("GET {path} ")), "期望 {path}，收到 {line}");
+                if path == "/start" {
+                    assert!(req.contains("Cookie: start=s0"), "起始 cookie 没带上：{req}");
+                }
+                let mut resp = format!("HTTP/1.1 {status}\r\n");
+                if !cookie.is_empty() {
+                    resp.push_str(&format!("Set-Cookie: {cookie}; Path=/\r\n"));
+                }
+                if !location.is_empty() {
+                    resp.push_str(&format!("Location: {location}\r\n"));
+                }
+                resp.push_str("Content-Length: 0\r\nConnection: close\r\n\r\n");
+                socket.write_all(resp.as_bytes()).unwrap();
+                socket.flush().unwrap();
+            }
+        });
+
+        let (final_url, jar) = visit_with_session(&store, &format!("{base}/start")).unwrap();
+        worker.join().unwrap();
+        assert_eq!(final_url, format!("{base}/final"));
+        for name in ["hop1", "hop2", "hop3", "final"] {
+            assert!(
+                jar.get_for("127.0.0.1", name).is_some(),
+                "跳转 {name} 的 Set-Cookie 没收到；jar={:?}",
+                jar.entries()
+            );
+        }
+    }
 
     #[test]
     fn jar_merges_set_cookie() {
@@ -563,6 +722,17 @@ mod tests {
             Some("jwgl")
         );
         assert_eq!(jar.count(), 2, "同名不同域是两条，不能互相覆盖");
+    }
+
+    #[test]
+    fn to_header_for_url_scopes_cookie_by_domain() {
+        let mut jar = Jar::default();
+        jar.set_for("elearning.fudan.edu.cn", "_normandy_session", "canvas");
+        jar.set_for("fdjwgl.fudan.edu.cn", "_normandy_session", "jwgl");
+        // 老接口 to_header() 会把两个域的同名 cookie 拼成畸形头；按 URL 只发目标域那一份
+        let header = jar.to_header_for_url("https://fdjwgl.fudan.edu.cn/student/course-table");
+        assert!(header.contains("_normandy_session=jwgl"));
+        assert!(!header.contains("canvas"), "elearning 的 cookie 不该发给教务：{header}");
     }
 
     #[test]

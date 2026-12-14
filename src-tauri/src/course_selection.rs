@@ -1025,6 +1025,11 @@ fn dig_num(v: &Value, paths: &[&[&str]]) -> Option<i64> {
 /// 在 JSON 里找出第一条数组（最多钻 3 层），兼容 `{data:[…]}` / `{result:{records:[…]}}` 这类外形
 fn find_rows(v: &Value, depth: usize) -> Option<&Vec<Value>> {
     if let Some(rows) = v.as_array() {
+        // 空数组（例如顶层的 `_sorts_: []`）不算「找到了班次数组」——serde_json 的 Map 是 BTreeMap，
+        // 字典序里 `_sorts_` 排在 `data` 前面，之前会拿到空数组就返回 → 3000 条班次解析成 0 条。
+        if rows.is_empty() {
+            return None;
+        }
         return Some(rows);
     }
     if depth == 0 {
@@ -1727,16 +1732,45 @@ pub fn fetch_with(
     }
 }
 
-/// 认学期号：留空就落一次课表页，从落地地址里认
+/// 认学期号：留空的话（a）先看公开的 lesson-search 页面里 selected 的学期（不需要登录态），
+/// （b）落一次课表页从落地地址里认（需要会话）。
 pub fn resolve_semester(store: &crate::store::Store, given: &str) -> Result<String, String> {
     let text = given.trim();
     if crate::timetable_remote::is_numeric_semester(text) {
         return Ok(text.to_string());
     }
+    // (a) 公开路径：lesson-search 页面里 <option selected value="527">2026-2027学年1学期</option>
+    if let Ok(resp) = http_agent(crate::timetable_remote::LESSON_SEARCH, store)
+        .get(crate::timetable_remote::LESSON_SEARCH)
+        .call()
+    {
+        if let Ok(page) = resp.into_string() {
+            if let Some(found) = selected_semester_from_page(&page) {
+                return Ok(found);
+            }
+        }
+    }
+    // (b) 带会话路径
     let (final_url, _jar) = crate::uis::visit_with_session(store, crate::timetable_remote::COURSE_TABLE)?;
     crate::timetable_remote::sniff_semester(&final_url).ok_or_else(|| {
         format!("认不出学期号：可以在选课页手填（教务 URL 里的 semester/<数字>）。当前落地地址：{final_url}")
     })
+}
+
+/// 从 lesson-search 页面 HTML 里取「当前学期」：带 `selected` 的 `<option value="数字">学年N学期`。
+fn selected_semester_from_page(html: &str) -> Option<String> {
+    for chunk in html.split("<option").skip(1) {
+        if !chunk.contains("selected") {
+            continue;
+        }
+        let Some(v) = chunk.find("value=\"") else { continue };
+        let after = &chunk[v + 7..];
+        let digits: String = after.chars().take_while(|c| c.is_ascii_digit()).collect();
+        if !digits.is_empty() {
+            return Some(digits);
+        }
+    }
+    None
 }
 
 fn http_agent(url: &str, store: &crate::store::Store) -> ureq::Agent {
@@ -1753,19 +1787,38 @@ fn http_agent(url: &str, store: &crate::store::Store) -> ureq::Agent {
     .build()
 }
 
-/// 生产抓取：复用 UIS 会话落一次搜课页，再用同一份 cookie GET 全量班次接口（GET 才不 500）
+/// 生产抓取。
+///
+/// 2026-12-14 实测：全校开课查询（`lesson-search` 的列表页与 `/semester/{sem}/search/{sem}` JSON）
+/// **不带登录态也能返回 200**（529 = 2026-2027 学年 2 学期、3816 条）。所以这里先不带 cookie 直接打
+/// 班次接口；只有失败（或返回的不是 JSON，比如被要求登录）才退回原来的「带会话换票再抓」路径。
 pub fn fetch_live(store: &crate::store::Store, semester: &str) -> Result<Vec<Lesson>, String> {
     let semester = resolve_semester(store, semester)?;
+    let url = crate::timetable_remote::LESSON_SEARCH_API.replace("{sem}", &semester);
+    // ① 公开路径：不带 cookie
+    if let Ok(response) = http_agent(&url, store)
+        .get(&url)
+        .set("Accept", "application/json")
+        .call()
+    {
+        if let Ok(body) = response.into_string() {
+            if let Ok(lessons) = parse_lesson_search(&body) {
+                if !lessons.is_empty() {
+                    return Ok(lessons);
+                }
+            }
+        }
+    }
+    // ② 退回带会话路径
     let (final_url, jar) = crate::uis::visit_with_session(store, crate::timetable_remote::LESSON_SEARCH)?;
     if final_url.contains("id.fudan.edu.cn") {
         return Err(format!(
             "会话对教务无效（被重定向到统一身份认证）：先在设置里「打开登录窗口」登录一次，再点「抓取会话」。当前落地地址：{final_url}"
         ));
     }
-    let url = crate::timetable_remote::LESSON_SEARCH_API.replace("{sem}", &semester);
     let response = http_agent(&url, store)
         .get(&url)
-        .set("Cookie", &jar.to_header())
+        .set("Cookie", &jar.to_header_for_url(&url))
         .set("Accept", "application/json")
         .call()
         .map_err(|err| format!("请求全量班次失败：{err}"))?;
@@ -1784,6 +1837,17 @@ pub fn data_dir() -> std::path::PathBuf {
 mod tests {
     use super::*;
     use super::*;
+
+    /// 真联网：会话过期（真实库副本的 uis_session 已失效）时 fetch_live("529") 仍能取到下学期班次。
+    /// cargo test --lib -- --ignored --nocapture --test-threads=1 fetch_live_real_529_without_session
+    #[test]
+    #[ignore]
+    fn fetch_live_real_529_without_session() {
+        let store = crate::testdata::real_store("course_selection_public_529");
+        let lessons = fetch_live(&store, "529").expect("下学期 529 应能无登录态取到");
+        println!("[public] fetch_live(529) → {} 条", lessons.len());
+        assert!(lessons.len() > 1000, "529 应有大量班次（实测 3000 条/页）");
+    }
 
     #[test]
     fn seed_snapshot_loads_with_all_lessons() {
@@ -2194,6 +2258,27 @@ mod tests {
         let out = parse_lesson_search(body).expect("应能钻到 result.records");
         assert_eq!(out[0].name, "甲");
         assert_eq!(out[0].course_code, "A", "没有课程代码时从课序号推");
+    }
+
+    /// 真实教务响应顶层还有 `_sorts_: []` / `_page_` 同级字段；serde_json 的 Map 是 BTreeMap，
+    /// 字典序里 `_sorts_` 排在 `data` 前面 —— 曾因此把 3000 条班次解析成 0 条。
+    #[test]
+    fn parse_lesson_search_skips_empty_top_level_arrays() {
+        let body = r#"{"data":[{"code":"GEEC10388.01","nameZh":null,"course":{"code":"GEEC10388","nameZh":"大学生生涯规划与发展"},"scheduleText":{"dateTimePlacePersonText":{"textZh":"1周 星期一 1~2节 H1101 张三"}},"limitCount":30,"stdCount":23,"teacherAssignmentList":[{"role":"MAJOR","person":{"nameZh":"张三"}}]}],"_page_":{"totalRows":3816},"_sorts_":[]}"#;
+        let out = parse_lesson_search(body).expect("应跳过空的 _sorts_ 数组拿到 data");
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].code, "GEEC10388.01");
+        assert_eq!(out[0].name, "大学生生涯规划与发展");
+    }
+
+    #[test]
+    fn selected_semester_is_read_from_lesson_search_page() {
+        let html = r#"<select name="semesterAssoc">
+            <option name="semesterAssoc" value="529">2026-2027学年2学期</option>
+            <option name="semesterAssoc" selected="selected" value="527">2026-2027学年1学期</option>
+        </select>"#;
+        assert_eq!(selected_semester_from_page(html).as_deref(), Some("527"));
+        assert_eq!(selected_semester_from_page("<html>no options</html>"), None);
     }
 
     #[test]
