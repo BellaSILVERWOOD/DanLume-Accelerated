@@ -109,6 +109,42 @@ fn urlencode(text: &str) -> String {
 }
 
 // ------------------------------------------------------------------ 网页
+/// 从 DuckDuckGo HTML 版结果页里抠「标题 + 真实链接」。
+///
+/// DDG 的 `result__a` 链接是 `//duckduckgo.com/l/?uddg=<百分号编码的真实 URL>&rut=…`，
+/// 这里把 `uddg=` 里的 URL 解出来；没有 `uddg=` 就原样用 href。
+fn parse_ddg(html: &str, limit: usize) -> Vec<Value> {
+    let mut items = Vec::new();
+    let mut rest = html;
+    while let Some(pos) = rest.find("result__a") {
+        rest = &rest[pos..];
+        let Some(href_at) = rest.find("href=\"") else { break };
+        let after = &rest[href_at + 6..];
+        let Some(end) = after.find('"') else { break };
+        let href = after[..end].to_string();
+        let tail = &after[end..];
+        let Some(gt) = tail.find('>') else { break };
+        let Some(lt) = tail[gt..].find("</a>") else { break };
+        let title = strip_tags(&tail[gt + 1..gt + lt]);
+        let link = if let Some(stripped) = href.split("uddg=").nth(1) {
+            let raw = stripped.split('&').next().unwrap_or_default();
+            percent_decode(raw)
+        } else {
+            href
+        };
+        if !link.is_empty() && !title.is_empty() {
+            items.push(json!({ "title": title, "url": link }));
+        }
+        // 跳到当前 </a> 之后。别用固定字节数（`tail[3..]`）：标题首字符是多字节汉字时，
+        // 固定偏移会切在字符中间直接 panic。
+        rest = &tail[gt + lt + 4..];
+        if items.len() >= limit {
+            break;
+        }
+    }
+    items
+}
+
 pub fn web_search(args: &Value) -> Value {
     let query = arg_str(args, "query");
     if query.is_empty() {
@@ -120,34 +156,7 @@ pub fn web_search(args: &Value) -> Value {
         Ok(text) => text,
         Err(err) => return fail(format!("搜索失败：{err}")),
     };
-    let mut items = Vec::new();
-    let mut rest = html.as_str();
-    while let Some(pos) = rest.find("result__a") {
-        rest = &rest[pos..];
-        let Some(href_at) = rest.find("href=\"") else { break };
-        let after = &rest[href_at + 6..];
-        let Some(end) = after.find('"') else { break };
-        let href = after[..end].to_string();
-        let tail = &after[end..];
-        let title = {
-            let Some(gt) = tail.find('>') else { break };
-            let Some(lt) = tail[gt..].find("</a>") else { break };
-            strip_tags(&tail[gt + 1..gt + lt])
-        };
-        let link = if let Some(stripped) = href.split("uddg=").nth(1) {
-            let raw = stripped.split('&').next().unwrap_or_default();
-            percent_decode(raw)
-        } else {
-            href
-        };
-        if !link.is_empty() && !title.is_empty() {
-            items.push(json!({ "title": title, "url": link }));
-        }
-        rest = &tail[3..];
-        if items.len() >= limit {
-            break;
-        }
-    }
+    let items = parse_ddg(&html, limit);
     if items.is_empty() {
         return with_items(format!("「{query}」没搜到结果（可能被限流）"), json!([]));
     }
@@ -835,5 +844,146 @@ pub fn zip_extract(args: &Value) -> Value {
             dest.display()
         )),
         Err(err) => fail(err),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn strip_tags_removes_markup_and_collapses_whitespace() {
+        assert_eq!(strip_tags("<b>标题</b> 正文"), "标题 正文");
+        assert_eq!(strip_tags("a   b\n\tc"), "a b c");
+        assert_eq!(strip_tags("plain"), "plain");
+        assert_eq!(strip_tags("<i>1</i> <i>2</i>"), "1 2");
+    }
+
+    #[test]
+    fn strip_tags_decodes_common_entities() {
+        assert_eq!(
+            strip_tags("a&nbsp;b&amp;c&lt;d&gt;e&quot;f&#39;g"),
+            "a b&c<d>e\"f'g"
+        );
+    }
+
+    #[test]
+    fn urlencode_spaces_specials_and_utf8() {
+        assert_eq!(urlencode("hello world"), "hello+world");
+        assert_eq!(urlencode("a&b=c"), "a%26b%3Dc");
+        assert_eq!(urlencode("AZaz09-_.~"), "AZaz09-_.~");
+        assert_eq!(urlencode("中文"), "%E4%B8%AD%E6%96%87");
+    }
+
+    #[test]
+    fn percent_decode_handles_valid_invalid_and_plus() {
+        assert_eq!(percent_decode("hello%20world"), "hello world");
+        assert_eq!(percent_decode("100%25"), "100%");
+        // 非法十六进制原样保留，不吞掉后续字符
+        assert_eq!(percent_decode("%ZZ"), "%ZZ");
+        // `+` 是字面加号（这里是 URL 百分号编码，不是表单编码）
+        assert_eq!(percent_decode("a+b"), "a+b");
+    }
+
+    #[test]
+    fn between_returns_substring_or_empty() {
+        assert_eq!(between("<a>text</a>", "<a>", "</a>"), "text");
+        assert_eq!(between("nothing here", "<a>", "</a>"), "");
+        assert_eq!(between("<a>unclosed", "<a>", "</a>"), "");
+    }
+
+    #[test]
+    fn parse_arxiv_reads_entries_and_respects_limit() {
+        let xml = r#"<feed xmlns="http://www.w3.org/2005/Atom">
+            <entry><title>Paper One</title><id>http://arxiv.org/abs/1234.5678</id>
+            <summary>Abstract  one</summary><published>2024-01-02T00:00:00Z</published></entry>
+            <entry><title>Paper Two</title><id>http://arxiv.org/abs/9999.9999</id>
+            <summary>Abstract  two</summary><published>2023-05-06T00:00:00Z</published></entry>
+        </feed>"#;
+        let items = parse_arxiv(xml, 1);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["title"], "Paper One");
+        assert_eq!(items[0]["url"], "http://arxiv.org/abs/1234.5678");
+        // 摘要里的连续空白被压成一个空格
+        assert_eq!(items[0]["abstract"], "Abstract one");
+        assert_eq!(items[0]["year"], "2024");
+        assert_eq!(items[0]["source"], "arXiv");
+
+        let both = parse_arxiv(xml, 10);
+        assert_eq!(both.len(), 2);
+        assert_eq!(both[1]["title"], "Paper Two");
+        assert_eq!(both[1]["year"], "2023");
+    }
+
+    #[test]
+    fn crossref_items_maps_fields() {
+        let body = json!({
+            "message": { "items": [
+                {
+                    "title": ["Cross Title"],
+                    "DOI": "10.1234/abc",
+                    "issued": { "date-parts": [[2022, 3, 4]] },
+                    "container-title": ["Some Journal"]
+                }
+            ] }
+        });
+        let items = crossref_items(&body);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["title"], "Cross Title");
+        assert_eq!(items[0]["doi"], "10.1234/abc");
+        assert_eq!(items[0]["year"].as_i64(), Some(2022i64));
+        assert_eq!(items[0]["venue"], "Some Journal");
+        assert_eq!(items[0]["url"], "https://doi.org/10.1234/abc");
+        assert_eq!(items[0]["source"], "Crossref");
+    }
+
+    #[test]
+    fn arg_helpers_default_and_coerce() {
+        assert_eq!(arg_str(&json!({"query": "  hello  "}), "query"), "hello");
+        assert_eq!(arg_str(&json!({}), "query"), "");
+        assert_eq!(arg_i64(&json!({"limit": 42}), "limit", 5), 42i64);
+        assert_eq!(arg_i64(&json!({}), "limit", 5), 5i64);
+        assert_eq!(
+            arg_ids(&json!({"ids": [1, "2", 3.5, "x", null]})),
+            vec![1i64, 2i64]
+        );
+        assert_eq!(arg_ids(&json!({})), Vec::<i64>::new());
+    }
+
+    #[test]
+    fn parse_ddg_handles_multibyte_title_without_panicking() {
+        // 回归：旧实现 `rest = &tail[3..]` 会在中文标题首字符（多字节）处 panic
+        let html = r#"<a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com&rut=abc">中文标题</a>"#;
+        let items = parse_ddg(html, 10);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["title"], "中文标题");
+        assert_eq!(items[0]["url"], "https://example.com");
+    }
+
+    #[test]
+    fn parse_ddg_respects_limit_and_decodes_links() {
+        let html = r#"<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fa.com&rut=1">A Title</a>
+<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fb.com&rut=2">B Title</a>"#;
+        let items = parse_ddg(html, 1);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["title"], "A Title");
+        assert_eq!(items[0]["url"], "https://a.com");
+
+        let both = parse_ddg(html, 10);
+        assert_eq!(both.len(), 2);
+        assert_eq!(both[1]["url"], "https://b.com");
+    }
+
+    #[test]
+    fn parse_ddg_keeps_direct_href_and_drops_empty() {
+        let direct = r#"<a class="result__a" href="https://direct.example.org/page">Direct</a>"#;
+        let items = parse_ddg(direct, 10);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["url"], "https://direct.example.org/page");
+
+        // uddg= 为空 → link 为空 → 丢弃，不产出空链接
+        let empty_link = r#"<a class="result__a" href="//duckduckgo.com/l/?uddg=&rut=1">No Link</a>"#;
+        assert!(parse_ddg(empty_link, 10).is_empty());
     }
 }

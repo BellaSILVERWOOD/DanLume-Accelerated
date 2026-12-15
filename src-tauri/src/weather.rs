@@ -107,3 +107,55 @@ pub fn weather_info(store: &Store) -> serde_json::Value {
         }),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn condition() -> Value {
+        json!({
+            "current_condition": [{
+                "temp_C": "17",
+                "weatherDesc": [{ "value": "晴" }],
+                "humidity": "82",
+                "windspeedKmph": "5"
+            }]
+        })
+    }
+
+    #[test]
+    fn format_text_joins_all_fields() {
+        assert_eq!(
+            format_text(&condition()),
+            Some("17°C  晴  湿度 82%  风速 5 km/h".to_string())
+        );
+    }
+
+    #[test]
+    fn format_text_skips_absent_optional_fields() {
+        let payload = json!({ "current_condition": [{ "temp_C": "17" }] });
+        assert_eq!(format_text(&payload), Some("17°C".to_string()));
+    }
+
+    #[test]
+    fn format_text_keeps_desc_when_humidity_wind_missing() {
+        let payload = json!({
+            "current_condition": [{ "temp_C": "5", "weatherDesc": [{ "value": "小雨" }] }]
+        });
+        assert_eq!(format_text(&payload), Some("5°C  小雨".to_string()));
+    }
+
+    #[test]
+    fn format_text_returns_none_when_shape_unexpected() {
+        // 缺 temp_C（`?` 会提前返回 None）
+        assert_eq!(
+            format_text(&json!({ "current_condition": [{ "humidity": "82" }] })),
+            None
+        );
+        // 没有 current_condition
+        assert_eq!(format_text(&json!({})), None);
+        // current_condition 是空数组
+        assert_eq!(format_text(&json!({ "current_condition": [] })), None);
+    }
+}
